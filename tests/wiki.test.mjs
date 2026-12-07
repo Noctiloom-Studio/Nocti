@@ -134,3 +134,19 @@ const cases = [
   ]
 ];
 for (const [game, question, expected] of cases) test(game+" : "+question, () => { const result=wikiSearch(game,question); assert.equal(result.id ?? result.status,expected); });
+
+// Vérifier chaque alias public, sans désactiver le filtrage anti-spoiler.
+for (const [game, section] of Object.entries(db.sections)) {
+  for (const entry of section.entries) {
+    for (const alias of new Set(entry.aliases)) test(entry.id + " / " + alias, () => {
+      const result = wikiSearch(game, alias);
+      if (entry.id === "general.024" && alias === "spoiler") {
+        assert.equal(result.status, "blocked");
+        assert.equal(result.answer, db.policy.spoiler_answer);
+      } else {
+        assert.equal(result.id, entry.id);
+        assert.equal(result.answer, entry.answer);
+      }
+    });
+  }
+}
