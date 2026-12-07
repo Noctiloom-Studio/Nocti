@@ -2,6 +2,12 @@
 
 La commande /nocti ouvre un formulaire pour choisir un jeu ou une appli, la catégorie, le titre, le contenu et le salon. Elle affiche un aperçu privé avant publication. Le texte saisi accepte le Markdown Discord. L’embed utilise la couleur du projet. Les mentions ne déclenchent aucune notification.
 
+## Copier des permissions
+
+Utilise `/nocti-permissions` et sélectionne une source et une destination. L’aperçu privé indique le nombre de règles copiées et le nombre de règles propres à la destination qui seront retirées. La confirmation remplace les permissions spécifiques des rôles et membres sur la destination. Les permissions générales du serveur ne sont pas modifiées. Les salons synchronisés avec une catégorie de destination suivent ses modifications.
+
+La commande est réservée au propriétaire de Nocti sur le serveur. Le bot doit voir les deux salons et disposer des droits de gestion du salon et de ses permissions pour écrire sur la destination.
+
 ## Activation sur Vercel, depuis le navigateur
 
 1. Importe le dépôt `Noctiloom-Studio/Nocti` dans un projet Vercel dédié. Le code peut être public.

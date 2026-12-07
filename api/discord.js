@@ -1,4 +1,4 @@
-import { createPublicKey, verify } from "node:crypto";
+import { createHash, createPublicKey, verify } from "node:crypto";
 
 const APPLICATION = "1578883486050427100";
 const GUILD = "1562904114516459521";
@@ -140,6 +140,87 @@ async function publish(interaction, token, send) {
   }
 }
 
+const permissionChannelTypes = [0, 2, 4, 5, 13, 15, 16];
+const snowflake = /^\d{17,20}$/;
+const permissionPrefix = "nocti:perm:";
+
+function normalizeOverwrites(entries) {
+  return entries.map(({ id, type, allow, deny }) => ({ id, type, allow, deny }))
+    .sort((a, b) => a.type - b.type || a.id.localeCompare(b.id));
+}
+
+function permissionFingerprint(channel, entries) {
+  return createHash("sha256").update(JSON.stringify([channel.type, channel.parent_id ?? null, entries]))
+    .digest("hex").slice(0, 16);
+}
+
+async function copyPermissions(ids, confirmation, token, send) {
+  const [sourceId, destinationId] = ids;
+  if (!snowflake.test(sourceId) || !snowflake.test(destinationId) || sourceId === destinationId) {
+    return privateReply("Choisis deux salons ou catégories distincts.");
+  }
+  if (!token) return privateReply("Nocti est en attente de configuration.");
+  const signal = AbortSignal.timeout(2200);
+  const headers = { authorization: "Bot " + token, "content-type": "application/json" };
+  const path = id => "https://discord.com/api/v10/channels/" + id;
+
+  try {
+    const responses = await Promise.all(ids.map(id => send(path(id), { headers, signal })));
+    if (responses.some(response => !response.ok)) {
+      return privateReply("Nocti doit pouvoir voir la source et la destination. Vérifie ses accès aux deux salons.");
+    }
+    const [source, destination] = await Promise.all(responses.map(response => response.json()));
+    if ([source, destination].some((channel, index) => channel.id !== ids[index] || channel.guild_id !== GUILD ||
+        !permissionChannelTypes.includes(channel.type) || !Array.isArray(channel.permission_overwrites))) {
+      return privateReply("Cette commande accepte les salons et catégories de Noctiloom Studio.");
+    }
+    const from = normalizeOverwrites(source.permission_overwrites);
+    const to = normalizeOverwrites(destination.permission_overwrites);
+    if (JSON.stringify(from) === JSON.stringify(to)) {
+      return privateReply("Les deux salons ont déjà les mêmes permissions spécifiques.");
+    }
+    const fingerprints = [permissionFingerprint(source, from), permissionFingerprint(destination, to)];
+
+    if (!confirmation) {
+      const differences = to.filter(entry => !from.some(incoming => incoming.id === entry.id && incoming.type === entry.type)).length;
+      const warnings = destination.type === 4
+        ? " Les salons synchronisés avec la catégorie de destination suivront aussi la modification."
+        : destination.parent_id ? " Le salon peut se désynchroniser de sa catégorie." : "";
+      const result = privateReply(
+        "Copier les permissions de <#" + sourceId + "> vers <#" + destinationId + "> ?\n" +
+        "**" + from.length + " règle(s)** seront copiées et **" + differences + " règle(s) propres à la destination** seront retirées." + warnings
+      );
+      result.data.components = [row({
+        type: 2, style: 4, label: "Confirmer le remplacement",
+        custom_id: permissionPrefix + [...ids, ...fingerprints, Math.floor(Date.now() / 1000).toString(36)].join(":"),
+      })];
+      return result;
+    }
+
+    const [sourceHash, destinationHash, timestamp] = confirmation;
+    if (!/^[a-z0-9]+$/.test(timestamp ?? "") ||
+        Math.abs(Math.floor(Date.now() / 1000) - parseInt(timestamp, 36)) > 300 ||
+        fingerprints[0] !== sourceHash || fingerprints[1] !== destinationHash) {
+      return privateReply("L’aperçu a expiré ou les permissions ont changé. Relance /nocti-permissions.");
+    }
+    const response = await send(path(destinationId), {
+      method: "PATCH", signal,
+      headers: { ...headers, "X-Audit-Log-Reason": "Nocti - copie des permissions depuis " + sourceId },
+      body: JSON.stringify({ permission_overwrites: from }),
+    });
+    if (response.status === 403) {
+      return privateReply("Discord a refusé la copie. Vérifie les droits de gestion des salons et des permissions de Nocti sur la destination.");
+    }
+    if (!response.ok) return privateReply("Discord a refusé le remplacement des permissions (HTTP " + response.status + ").");
+    return { type: 7, data: {
+      content: "Permissions de <#" + sourceId + "> copiées vers <#" + destinationId + ">.",
+      components: [], allowed_mentions: NO_MENTIONS,
+    } };
+  } catch {
+    return privateReply("Discord n’a pas confirmé le résultat. Vérifie les permissions de la destination avant de réessayer.");
+  }
+}
+
 export async function handle(request, env = process.env, send = fetch) {
   if (request.method !== "POST") return new Response("Nocti · Discord", { status: 405 });
   const timestamp = request.headers.get("x-signature-timestamp") ?? "";
@@ -162,6 +243,14 @@ export async function handle(request, env = process.env, send = fetch) {
   }
   const data = interaction.data;
   if (interaction.type === 2 && data?.name === "nocti") return Response.json(modal());
+  if (interaction.type === 2 && data?.name === "nocti-permissions") {
+    const options = Object.fromEntries((data.options ?? []).map(({ name, value }) => [name, value]));
+    return Response.json(await copyPermissions([options.source, options.destination], null, env.DISCORD_BOT_TOKEN, send));
+  }
+  if (interaction.type === 3 && data?.custom_id?.startsWith(permissionPrefix)) {
+    const [source, destination, ...confirmation] = data.custom_id.slice(permissionPrefix.length).split(":");
+    return Response.json(await copyPermissions([source, destination], confirmation, env.DISCORD_BOT_TOKEN, send));
+  }
   if (interaction.type === 5 && data?.custom_id === "nocti:draft") return Response.json(preview(data));
   if (interaction.type === 3 && data?.custom_id?.startsWith("nocti:publish:")) {
     return Response.json(await publish(interaction, env.DISCORD_BOT_TOKEN, send));
