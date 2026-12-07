@@ -1,0 +1,28 @@
+name: Nocti CI
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [dev, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - name: Vérifier la syntaxe et la compilation sans secrets
+        run: |
+          node --check api/discord.js
+          node --check lib/wiki.js
+          node --check lib/wiki-review.js
+          node --check register.mjs
+          npm run build
