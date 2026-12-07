@@ -1,0 +1,2020 @@
+{
+  "schema_version": 1,
+  "updated": "2026-12-07",
+  "policy": {
+    "language": "fr",
+    "tone": "Tutoiement, naturel, concis, sans signature.",
+    "scope": "Informations publiques destinées aux joueurs uniquement.",
+    "matching": "Identifier la catégorie et l’intention à partir de la question complète et des alias normalisés (accents, casse, ponctuation). Chercher d’abord dans la catégorie sélectionnée, puis dans les réponses générales pertinentes. Les questions spécifiques au jeu priment sur les généralités. Un mot isolé ambigu ne suffit pas. Si plusieurs intentions restent plausibles, demander une précision ; sans correspondance fiable, utiliser la réponse d’incertitude. Pour une question portant sur plusieurs sujets, ne répondre qu’aux intentions identifiées de manière fiable. Ne pas traiter une négation ou une question sur une fonctionnalité future comme une affirmation de disponibilité. Ne pas confondre le prix d’un jeu et le coût d’un objet en monnaie virtuelle.",
+    "priority": "Avant de rechercher une réponse, vérifier l’intention : refuser les demandes de solutions, de secrets, de révélations narratives ou d’informations internes, même si elles contiennent des mots-clés autorisés. Les mots « secret », « fin » ou « développement » ne justifient pas un refus à eux seuls : une question sur le concept, le statut, le prix ou les règles publiques reste autorisée.",
+    "prohibited": [
+      "Solutions, recettes cachées, conditions secrètes, cartes ou espèces non révélées, dénouements narratifs, choix optimaux révélant une solution et événements narratifs non annoncés.",
+      "Code source, architecture, prompts, commits, branches, fichiers internes, méthodes de fabrication, contenus non annoncés et données privées.",
+      "Dates, tarifs, fonctionnalités ou identités non vérifiés ; extrapolation à partir du nom d’un jeu.",
+      "Ne jamais exposer les notes éditoriales ou les informations non validées à destination du public."
+    ],
+    "unknown_answer": "Je n’ai pas encore de réponse vérifiée à cette question. Tu peux la poser dans le salon Discord approprié.",
+    "spoiler_answer": "Je préfère te laisser découvrir cette partie en jouant. Je peux toutefois t’expliquer les règles, les commandes et les mécaniques de base sans révéler les secrets du jeu.",
+    "internal_answer": "Je peux te renseigner sur les jeux et leurs fonctionnalités publiques, mais pas sur leur fabrication ni sur les informations internes du studio.",
+    "ambiguous_answer": "Peux-tu préciser ce que tu souhaites savoir ?",
+    "refresh": "Actualiser les réponses à partir des annonces publiques ou des informations expressément validées par le créateur. Ne pas importer automatiquement le contenu des dépôts de développement. Ne pas présenter une version de test comme une sortie officielle."
+  },
+  "sections": {
+    "general": {
+      "title": "Noctiloom Studio",
+      "entries": [
+        {
+          "id": "general.001",
+          "question": "C’est quoi Noctiloom Studio ?",
+          "aliases": [
+            "présentation du studio",
+            "qui êtes-vous",
+            "qu’est-ce que noctiloom studio",
+            "c’est quoi noctiloom studio"
+          ],
+          "answer": "Noctiloom Studio est un studio indépendant qui crée des jeux vidéo entièrement gratuits, dans des univers variés allant de la fantasy à la science-fiction."
+        },
+        {
+          "id": "general.002",
+          "question": "Les jeux sont-ils gratuits ?",
+          "aliases": [
+            "prix",
+            "gratuit",
+            "combien ça coûte",
+            "free to play"
+          ],
+          "answer": "Oui, les jeux de Noctiloom Studio sont entièrement gratuits."
+        },
+        {
+          "id": "general.003",
+          "question": "Y a-t-il des achats intégrés ?",
+          "aliases": [
+            "microtransactions",
+            "cash shop",
+            "achats intégrés",
+            "achats in app",
+            "achats en argent réel"
+          ],
+          "answer": "Non. Les jeux du studio ne proposent ni achats intégrés en argent réel ni boutique payante."
+        },
+        {
+          "id": "general.004",
+          "question": "Faut-il un abonnement ?",
+          "aliases": [
+            "abonnement",
+            "mensuel",
+            "premium"
+          ],
+          "answer": "Non. Aucun abonnement n’est nécessaire pour jouer."
+        },
+        {
+          "id": "general.005",
+          "question": "Faut-il créer un compte ?",
+          "aliases": [
+            "inscription obligatoire",
+            "compte obligatoire",
+            "jouer sans compte"
+          ],
+          "answer": "Non. Tu peux jouer sans créer de compte. Certaines fonctionnalités de la bibliothèque sont accessibles avec une connexion Google facultative."
+        },
+        {
+          "id": "general.006",
+          "question": "Est-ce du pay-to-win ?",
+          "aliases": [
+            "p2w",
+            "payer pour gagner",
+            "avantage payant"
+          ],
+          "answer": "Non. Aucun achat en argent réel n’est nécessaire pour progresser ou obtenir des avantages en jeu."
+        },
+        {
+          "id": "general.007",
+          "question": "Comment soutenir le studio ?",
+          "aliases": [
+            "don",
+            "ko-fi",
+            "soutien financier"
+          ],
+          "answer": "Si tu souhaites soutenir le studio, tu peux faire un don sur [Ko-fi](https://ko-fi.com/noctiloomstudio). Ce soutien est entièrement facultatif et ne donne aucun avantage en jeu."
+        },
+        {
+          "id": "general.008",
+          "question": "Où trouver les jeux ?",
+          "aliases": [
+            "site officiel",
+            "boutique",
+            "lien des jeux",
+            "catalogue"
+          ],
+          "answer": "Retrouve les jeux disponibles et les projets à suivre dans la [bibliothèque officielle de Noctiloom Studio](https://noctiloom-studio.github.io/)."
+        },
+        {
+          "id": "general.009",
+          "question": "Sur quels appareils peut-on jouer ?",
+          "aliases": [
+            "plateformes",
+            "pc",
+            "mobile",
+            "tablette",
+            "android",
+            "iphone"
+          ],
+          "answer": "Les jeux sont conçus pour les navigateurs modernes, sur ordinateur, smartphone et tablette. La compatibilité et les possibilités d’installation peuvent varier selon le jeu."
+        },
+        {
+          "id": "general.010",
+          "question": "Dois-je télécharger les jeux ?",
+          "aliases": [
+            "téléchargement obligatoire",
+            "installer obligatoirement"
+          ],
+          "answer": "Non. Tu peux lancer les jeux disponibles directement depuis ton navigateur. L’installation est facultative lorsqu’elle est proposée."
+        },
+        {
+          "id": "general.011",
+          "question": "Peut-on jouer hors connexion ?",
+          "aliases": [
+            "offline",
+            "sans internet",
+            "hors ligne"
+          ],
+          "answer": "Certains jeux fonctionnent hors connexion après un premier chargement complet. Consulte la fiche du jeu pour connaître les possibilités offertes. Les fonctionnalités en ligne nécessitent une connexion Internet."
+        },
+        {
+          "id": "general.012",
+          "question": "Les jeux sont-ils en français ?",
+          "aliases": [
+            "langue française",
+            "français",
+            "version française"
+          ],
+          "answer": "Oui, les jeux du studio sont actuellement en français. Aucune autre langue n’est prévue pour le moment, mais l’anglais pourrait être proposé à l’avenir."
+        },
+        {
+          "id": "general.013",
+          "question": "Comment suivre les nouveautés ?",
+          "aliases": [
+            "news",
+            "annonces",
+            "actualités",
+            "changelog",
+            "mises à jour"
+          ],
+          "answer": "Tu peux suivre les nouveautés sur le [Discord officiel](https://discord.gg/gH3fErCAXx) et consulter les fiches des jeux dans la bibliothèque du studio."
+        },
+        {
+          "id": "general.014",
+          "question": "Quand sortira le prochain jeu ?",
+          "aliases": [
+            "date de sortie",
+            "release prévue",
+            "quand sort"
+          ],
+          "answer": "Les dates de sortie sont communiquées dans les annonces officielles du studio lorsqu’elles sont confirmées. En l’absence d’annonce, aucune date ne peut être garantie."
+        },
+        {
+          "id": "general.015",
+          "question": "Comment signaler un bug ?",
+          "aliases": [
+            "problème technique",
+            "erreur",
+            "jeu bloqué",
+            "bug"
+          ],
+          "answer": "Signale le problème dans le salon Discord du jeu concerné. Précise ce que tu faisais, l’appareil et le navigateur utilisés. Si possible, joins une capture d’écran ne contenant aucune donnée personnelle."
+        },
+        {
+          "id": "general.016",
+          "question": "Puis-je proposer une idée ?",
+          "aliases": [
+            "suggestion",
+            "feedback",
+            "proposition",
+            "avis"
+          ],
+          "answer": "Oui. Tu peux partager tes idées et tes retours dans les salons de discussion du studio sur Discord."
+        },
+        {
+          "id": "general.017",
+          "question": "Est-ce que tous les jeux sont terminés ?",
+          "aliases": [
+            "jeux en développement",
+            "alpha",
+            "bêta",
+            "prototype"
+          ],
+          "answer": "Non. Certains jeux sont disponibles en version complète, tandis que d’autres sont en phase de test ou encore en développement. Consulte leur fiche officielle pour connaître leur statut."
+        },
+        {
+          "id": "general.018",
+          "question": "Puis-je partager le lien d’un jeu ?",
+          "aliases": [
+            "partager un lien de jeu",
+            "faire découvrir les jeux",
+            "envoyer le lien d’un jeu"
+          ],
+          "answer": "Oui, tu peux partager les liens officiels de la bibliothèque et des jeux avec tes amis."
+        },
+        {
+          "id": "general.019",
+          "question": "Les jeux sont-ils open source ?",
+          "aliases": [
+            "logiciel libre",
+            "licence",
+            "réutiliser les ressources"
+          ],
+          "answer": "Un jeu gratuit n’est pas nécessairement un logiciel libre. Les droits de reproduction, de modification et de redistribution dépendent de la licence de chaque jeu."
+        },
+        {
+          "id": "general.020",
+          "question": "Comment contacter le studio ?",
+          "aliases": [
+            "contact",
+            "joindre le studio",
+            "parler au créateur"
+          ],
+          "answer": "Tu peux contacter le studio, poser une question ou transmettre un retour sur le [Discord officiel de Noctiloom Studio](https://discord.gg/gH3fErCAXx)."
+        },
+        {
+          "id": "general.021",
+          "question": "Qui est Nocti ?",
+          "aliases": [
+            "bot discord",
+            "assistant nocti",
+            "c’est quoi nocti",
+            "qui est nocti",
+            "que fait nocti"
+          ],
+          "answer": "Nocti est le bot Discord officiel de Noctiloom Studio. Il accompagne la communication du studio et répond aux questions des joueurs à partir d’informations publiques vérifiées."
+        },
+        {
+          "id": "general.022",
+          "question": "Comment utiliser le wiki ?",
+          "aliases": [
+            "commande wiki",
+            "nocti-wiki",
+            "poser une question"
+          ],
+          "answer": "Sur Discord, utilise la commande `/nocti-wiki`, sélectionne la catégorie qui correspond à ta question, puis saisis-la. La réponse est visible uniquement par toi."
+        },
+        {
+          "id": "general.023",
+          "question": "Pourquoi Nocti ne répond-il pas à certaines questions ?",
+          "aliases": [
+            "refus",
+            "pas de réponse",
+            "nocti ne sait pas"
+          ],
+          "answer": "Je réponds uniquement à partir d’informations publiques vérifiées. Je préserve les découvertes des joueurs et ne divulgue pas les informations internes du studio. Si une réponse manque, tu peux poser ta question dans le salon approprié."
+        },
+        {
+          "id": "general.024",
+          "question": "Puis-je demander une solution complète ?",
+          "aliases": [
+            "soluce",
+            "walkthrough",
+            "réponse énigme",
+            "spoiler"
+          ],
+          "answer": "Je peux t’expliquer les règles, les commandes et les mécaniques publiques, mais je ne fournis pas de solutions complètes afin de préserver le plaisir de la découverte."
+        },
+        {
+          "id": "general.025",
+          "question": "Les jeux ont-ils une boutique physique ?",
+          "aliases": [
+            "magasin physique",
+            "acheter en magasin"
+          ],
+          "answer": "Non. La bibliothèque Noctiloom Studio est une plateforme numérique accessible gratuitement en ligne."
+        },
+        {
+          "id": "general.026",
+          "question": "Qui est le créateur de Noctiloom Studio ?",
+          "aliases": [
+            "fondateur",
+            "créateur du studio",
+            "qui a créé noctiloom",
+            "qui est derrière noctiloom",
+            "vaekiel",
+            "pseudo du créateur",
+            "qui a créé le studio",
+            "qui est vaekiel",
+            "fondateur du studio"
+          ],
+          "answer": "Noctiloom Studio a été fondé par un créateur indépendant principalement connu sous le pseudonyme de Vaekiel."
+        },
+        {
+          "id": "general.027",
+          "question": "Quand Noctiloom Studio a-t-il été créé ?",
+          "aliases": [
+            "date de création du studio",
+            "année de création",
+            "depuis quand existe le studio",
+            "fondation de noctiloom"
+          ],
+          "answer": "Noctiloom Studio a été créé en décembre 2026."
+        },
+        {
+          "id": "general.028",
+          "question": "Le studio est-il composé d’une seule personne ?",
+          "aliases": [
+            "équipe du studio",
+            "combien de personnes",
+            "studio solo",
+            "développeur solo",
+            "effectif du studio"
+          ],
+          "answer": "Oui. Noctiloom Studio est un studio indépendant composé d’une seule personne."
+        },
+        {
+          "id": "general.029",
+          "question": "Dans quel pays est basé Noctiloom Studio ?",
+          "aliases": [
+            "pays du studio",
+            "localisation du studio",
+            "studio français",
+            "où est basé noctiloom"
+          ],
+          "answer": "Noctiloom Studio est basé en France."
+        },
+        {
+          "id": "general.030",
+          "question": "Pourquoi le studio s’appelle-t-il Noctiloom ?",
+          "aliases": [
+            "origine du nom",
+            "signification de noctiloom",
+            "pourquoi ce nom",
+            "étymologie du nom du studio"
+          ],
+          "answer": "Le nom Noctiloom associe « nocti », qui évoque la nuit pour Vaekiel, et « loom », qui signifie « métier à tisser » en anglais. C’est une image de son travail créatif : il imagine et façonne ses jeux principalement le soir, pendant son temps libre."
+        },
+        {
+          "id": "general.031",
+          "question": "Les jeux contiennent-ils de la publicité ?",
+          "aliases": [
+            "pub",
+            "publicités",
+            "annonces publicitaires",
+            "jeux sans publicité",
+            "vidéos publicitaires",
+            "sans pub",
+            "publicités dans les jeux"
+          ],
+          "answer": "Non. Les jeux de Noctiloom Studio ne contiennent aucune publicité."
+        },
+        {
+          "id": "general.032",
+          "question": "Les dons donnent-ils des avantages en jeu ?",
+          "aliases": [
+            "récompense pour un don",
+            "bonus donateur",
+            "contrepartie des dons",
+            "avantages ko-fi",
+            "dons obligatoires",
+            "dons pay to win",
+            "avantage si je fais un don"
+          ],
+          "answer": "Non. Les dons sont entièrement facultatifs. Ils encouragent la créativité du studio, mais ne donnent aucun avantage en jeu et ne sont jamais nécessaires pour jouer."
+        },
+        {
+          "id": "general.033",
+          "question": "Peut-on diffuser les jeux sur Twitch ou YouTube ?",
+          "aliases": [
+            "streamer les jeux",
+            "stream twitch",
+            "vidéo youtube",
+            "diffuser une partie",
+            "let’s play",
+            "streaming"
+          ],
+          "answer": "Oui. Le studio autorise les joueurs à diffuser leurs parties sur Twitch ou YouTube."
+        },
+        {
+          "id": "general.034",
+          "question": "Peut-on créer et partager des fan arts ?",
+          "aliases": [
+            "fan art",
+            "fanart",
+            "dessins de fans",
+            "créations de fans",
+            "partager un dessin",
+            "fan arts",
+            "fanarts"
+          ],
+          "answer": "Oui. Tu peux créer des illustrations de fans (fan arts) inspirées des jeux et les partager sur le Discord du studio."
+        },
+        {
+          "id": "general.035",
+          "question": "D’autres langues que le français sont-elles prévues ?",
+          "aliases": [
+            "traduction",
+            "version anglaise",
+            "anglais",
+            "autres langues",
+            "jeu en anglais",
+            "localisation des jeux"
+          ],
+          "answer": "Aucune autre langue que le français n’est prévue pour le moment. L’anglais pourrait être proposé à l’avenir, mais aucune traduction n’a été confirmée."
+        },
+        {
+          "id": "general.036",
+          "question": "Quel est le lien officiel du serveur Discord ?",
+          "aliases": [
+            "invitation discord",
+            "lien discord",
+            "rejoindre le discord",
+            "serveur communautaire"
+          ],
+          "answer": "Rejoins le [Discord officiel de Noctiloom Studio](https://discord.gg/gH3fErCAXx) pour suivre les annonces et échanger avec la communauté."
+        },
+        {
+          "id": "general.037",
+          "question": "Les jeux disposent-ils de fonctionnalités spécifiques d’accessibilité ?",
+          "aliases": [
+            "handicap",
+            "accessibilité",
+            "joueur handicapé",
+            "options d’accessibilité",
+            "accessibilité handicap",
+            "options pour personnes handicapées"
+          ],
+          "answer": "Les jeux ne disposent pas encore de fonctionnalités spécifiquement dédiées à l’accessibilité des personnes en situation de handicap. Aucun ajout de ce type n’a été confirmé pour le moment."
+        }
+      ]
+    },
+    "library": {
+      "title": "Bibliothèque Noctiloom Studio",
+      "entries": [
+        {
+          "id": "library.001",
+          "question": "À quoi sert la bibliothèque ?",
+          "aliases": [
+            "concept bibliothèque",
+            "boutique",
+            "launcher"
+          ],
+          "answer": "La bibliothèque est la plateforme officielle qui rassemble les jeux du studio. Tu peux y découvrir les jeux, accéder à leurs fiches, suivre les projets à venir et retrouver ton profil."
+        },
+        {
+          "id": "library.002",
+          "question": "Quel est le lien de la bibliothèque ?",
+          "aliases": [
+            "ouvrir bibliothèque",
+            "site",
+            "url"
+          ],
+          "answer": "Tu peux accéder à la [bibliothèque officielle de Noctiloom Studio](https://noctiloom-studio.github.io/)."
+        },
+        {
+          "id": "library.003",
+          "question": "La bibliothèque est-elle gratuite ?",
+          "aliases": [
+            "prix bibliothèque",
+            "abonnement"
+          ],
+          "answer": "Oui. La bibliothèque est entièrement gratuite et aucun abonnement n’est nécessaire."
+        },
+        {
+          "id": "library.004",
+          "question": "Comment lancer un jeu ?",
+          "aliases": [
+            "jouer",
+            "ouvrir un jeu",
+            "démarrer"
+          ],
+          "answer": "Ouvre la fiche du jeu qui t’intéresse, puis sélectionne **Jouer** si le jeu est disponible."
+        },
+        {
+          "id": "library.005",
+          "question": "Comment suivre un jeu à venir ?",
+          "aliases": [
+            "favoris",
+            "suivre un projet",
+            "wishlist"
+          ],
+          "answer": "Lorsqu’un jeu à venir dispose d’une fiche dans la bibliothèque, utilise la fonction de suivi pour le retrouver facilement."
+        },
+        {
+          "id": "library.006",
+          "question": "Puis-je installer la bibliothèque ?",
+          "aliases": [
+            "installer boutique",
+            "application bibliothèque"
+          ],
+          "answer": "Oui. Sur un navigateur compatible, sélectionne **Installer la boutique** pour ajouter la bibliothèque à ton appareil."
+        },
+        {
+          "id": "library.007",
+          "question": "Comment installer un jeu sur Android ou PC ?",
+          "aliases": [
+            "installer android",
+            "installer pc",
+            "chrome",
+            "edge"
+          ],
+          "answer": "Ouvre le jeu dans Chrome ou Edge, puis sélectionne **Installer le jeu** si cette option est disponible."
+        },
+        {
+          "id": "library.008",
+          "question": "Comment installer un jeu sur iPhone ou iPad ?",
+          "aliases": [
+            "ios",
+            "safari",
+            "iphone installation",
+            "ipad"
+          ],
+          "answer": "Ouvre le jeu dans Safari, touche **Partager**, puis **Sur l’écran d’accueil**. Cette possibilité dépend de la compatibilité du jeu et de ton appareil."
+        },
+        {
+          "id": "library.009",
+          "question": "Dois-je mettre les jeux à jour manuellement ?",
+          "aliases": [
+            "mise à jour automatique",
+            "update"
+          ],
+          "answer": "Les versions en ligne sont mises à jour automatiquement. Si tu as installé un jeu, une connexion Internet et un nouveau chargement peuvent être nécessaires pour récupérer la dernière version."
+        },
+        {
+          "id": "library.010",
+          "question": "Le profil est-il obligatoire ?",
+          "aliases": [
+            "profil obligatoire",
+            "pseudo obligatoire"
+          ],
+          "answer": "Non, le profil est facultatif."
+        },
+        {
+          "id": "library.011",
+          "question": "Puis-je personnaliser mon profil ?",
+          "aliases": [
+            "photo",
+            "avatar",
+            "couleur",
+            "pseudo"
+          ],
+          "answer": "Oui. Tu peux choisir un pseudonyme, une couleur de profil et, si tu le souhaites, une photo."
+        },
+        {
+          "id": "library.012",
+          "question": "Où voir mes succès ?",
+          "aliases": [
+            "achievements",
+            "trophées",
+            "succès"
+          ],
+          "answer": "Ouvre ton profil pour consulter les succès et ta progression dans les jeux compatibles avec la bibliothèque."
+        },
+        {
+          "id": "library.013",
+          "question": "À quoi sert la connexion Google ?",
+          "aliases": [
+            "compte google",
+            "connexion en ligne",
+            "synchronisation profil"
+          ],
+          "answer": "La connexion Google, entièrement facultative, te permet de retrouver ton profil et les succès compatibles sur plusieurs appareils."
+        },
+        {
+          "id": "library.014",
+          "question": "Toutes mes parties sont-elles synchronisées ?",
+          "aliases": [
+            "cloud saves",
+            "sauvegarde cloud",
+            "synchro parties",
+            "sauvegarde cloud de tous les jeux",
+            "mes parties sur plusieurs appareils"
+          ],
+          "answer": "Pas nécessairement. La synchronisation du profil et des succès ne garantit pas celle des sauvegardes de chaque jeu. Consulte les informations de sauvegarde du jeu concerné."
+        },
+        {
+          "id": "library.015",
+          "question": "Puis-je jouer sans connexion Google ?",
+          "aliases": [
+            "sans google",
+            "mode invité"
+          ],
+          "answer": "Oui, les fonctions locales restent accessibles sans compte Google."
+        },
+        {
+          "id": "library.016",
+          "question": "Comment ajouter un ami ?",
+          "aliases": [
+            "ajouter ami",
+            "demande ami",
+            "rechercher membre"
+          ],
+          "answer": "Dans l’onglet **Amis**, recherche le pseudonyme exact de la personne, puis envoie-lui une demande d’ajout."
+        },
+        {
+          "id": "library.017",
+          "question": "Mes amis voient-ils mes succès ?",
+          "aliases": [
+            "visibilité succès",
+            "succès privés"
+          ],
+          "answer": "Tes succès sont privés par défaut. Tu peux choisir de les rendre visibles à tes amis."
+        },
+        {
+          "id": "library.018",
+          "question": "Existe-t-il un tchat ?",
+          "aliases": [
+            "chat",
+            "messagerie",
+            "message privé"
+          ],
+          "answer": "Oui. La bibliothèque propose une messagerie privée entre amis, réservée aux personnes âgées de 16 ans et plus."
+        },
+        {
+          "id": "library.019",
+          "question": "Combien de temps les messages sont-ils conservés ?",
+          "aliases": [
+            "durée messages",
+            "historique tchat",
+            "rétention"
+          ],
+          "answer": "Les messages de la messagerie privée sont supprimés au bout de sept jours."
+        },
+        {
+          "id": "library.020",
+          "question": "Puis-je bloquer un autre membre ?",
+          "aliases": [
+            "bloquer ami",
+            "blocage"
+          ],
+          "answer": "Oui. Tu peux bloquer un autre membre depuis l’espace **Amis**."
+        },
+        {
+          "id": "library.021",
+          "question": "Où sont conservées mes données ?",
+          "aliases": [
+            "vie privée",
+            "données personnelles",
+            "confidentialité"
+          ],
+          "answer": "Sans compte, les données de ton profil sont conservées sur ton appareil. Si tu utilises les fonctionnalités en ligne, certaines données sont associées à ton compte. Consulte la rubrique **Confidentialité**, dans **À propos**, pour en savoir plus."
+        },
+        {
+          "id": "library.022",
+          "question": "Puis-je exporter mes données ?",
+          "aliases": [
+            "backup profil",
+            "exporter bibliothèque",
+            "sauvegarde profil"
+          ],
+          "answer": "Oui. La bibliothèque permet de télécharger une sauvegarde de ses données et de la restaurer depuis les options prévues à cet effet. Les sauvegardes des jeux peuvent être gérées séparément."
+        },
+        {
+          "id": "library.023",
+          "question": "Puis-je supprimer mon compte ?",
+          "aliases": [
+            "effacer compte",
+            "supprimer données",
+            "droit suppression"
+          ],
+          "answer": "Oui. Tu peux supprimer ton compte en ligne depuis **Mes données**. Les données locales peuvent également être gérées depuis cet espace."
+        },
+        {
+          "id": "library.024",
+          "question": "Vider le cache efface-t-il ma progression ?",
+          "aliases": [
+            "effacer navigateur",
+            "cookies",
+            "réinitialisation",
+            "vider le cache",
+            "effacer les données du site"
+          ],
+          "answer": "Vider uniquement le cache ne supprime pas nécessairement ta progression. En revanche, effacer les données du site ou du navigateur peut supprimer tes sauvegardes locales. Pense à les exporter lorsqu’une option de sauvegarde est disponible."
+        },
+        {
+          "id": "library.025",
+          "question": "La bibliothèque est-elle officiellement en Alpha ?",
+          "aliases": [
+            "alpha",
+            "statut de la bibliothèque",
+            "version de la bibliothèque",
+            "bibliothèque terminée"
+          ],
+          "answer": "La bibliothèque est accessible au public et continue d’évoluer. Le studio ne lui attribue pas actuellement de statut Alpha définitif."
+        },
+        {
+          "id": "library.026",
+          "question": "Tous les jeux seront-ils installables et jouables hors connexion ?",
+          "aliases": [
+            "installation future",
+            "tous les jeux hors ligne",
+            "offline tous les jeux",
+            "jouer sans internet à tous les jeux"
+          ],
+          "answer": "Oui, c’est l’objectif du studio : rendre ses jeux installables et jouables hors connexion, dans la mesure du possible. Les éventuels modes et services en ligne nécessiteront une connexion Internet."
+        }
+      ]
+    },
+    "aetherium": {
+      "title": "Aetherium — Chroniques des Arcanes",
+      "entries": [
+        {
+          "id": "aetherium.001",
+          "question": "Quel est le concept d’Aetherium ?",
+          "aliases": [
+            "concept",
+            "genre",
+            "but du jeu",
+            "c’est quoi"
+          ],
+          "answer": "Aetherium est un jeu de collection de cartes dans un univers de fantasy en pixel art HD. Relève des épreuves, ouvre des boosters et complète ton Codex pour découvrir progressivement son univers."
+        },
+        {
+          "id": "aetherium.002",
+          "question": "Aetherium est-il sorti ?",
+          "aliases": [
+            "statut",
+            "version",
+            "alpha",
+            "bêta",
+            "release"
+          ],
+          "answer": "Oui. La version officielle 1.0 d’Aetherium est sortie le 7 décembre 2026."
+        },
+        {
+          "id": "aetherium.003",
+          "question": "Où jouer à Aetherium ?",
+          "aliases": [
+            "lien",
+            "jouer en ligne",
+            "accès"
+          ],
+          "answer": "Tu peux [jouer gratuitement à Aetherium](https://noctiloom-studio.github.io/Aetherium/) directement depuis ton navigateur."
+        },
+        {
+          "id": "aetherium.004",
+          "question": "Aetherium est-il gratuit ?",
+          "aliases": [
+            "prix",
+            "gratuit",
+            "booster payant"
+          ],
+          "answer": "Oui. Aetherium est entièrement gratuit. Les boosters s’ouvrent avec des Couronnes, une monnaie obtenue en jouant, sans achat en argent réel."
+        },
+        {
+          "id": "aetherium.005",
+          "question": "Comment débuter ?",
+          "aliases": [
+            "première partie",
+            "commencer",
+            "débutant"
+          ],
+          "answer": "Commence par une épreuve en difficulté **Initiation** pour découvrir les règles. Gagne des Couronnes, ouvre un booster, puis retrouve tes nouvelles cartes dans le Codex."
+        },
+        {
+          "id": "aetherium.006",
+          "question": "À quoi servent les Couronnes ?",
+          "aliases": [
+            "couronnes",
+            "monnaie",
+            "gagner de l’argent"
+          ],
+          "answer": "Les Couronnes sont une monnaie virtuelle que tu obtiens notamment en réussissant des épreuves. Elles te permettent d’ouvrir des boosters."
+        },
+        {
+          "id": "aetherium.007",
+          "question": "À quoi servent les Éclats ?",
+          "aliases": [
+            "éclats monnaie",
+            "doublons",
+            "atelier"
+          ],
+          "answer": "Les Éclats proviennent notamment des cartes obtenues en double. Tu peux les utiliser à l’Atelier pour faire progresser ta collection."
+        },
+        {
+          "id": "aetherium.008",
+          "question": "Combien coûte un booster ?",
+          "aliases": [
+            "prix booster",
+            "coût paquet"
+          ],
+          "answer": "Un booster coûte 100 Couronnes."
+        },
+        {
+          "id": "aetherium.009",
+          "question": "Combien de cartes contient un booster ?",
+          "aliases": [
+            "nombre cartes paquet",
+            "taille booster"
+          ],
+          "answer": "Chaque booster contient cinq cartes."
+        },
+        {
+          "id": "aetherium.010",
+          "question": "Combien de cartes contient la première saison ?",
+          "aliases": [
+            "nombre cartes saison",
+            "taille collection"
+          ],
+          "answer": "La saison I, **Les Marches de Verre**, rassemble 72 cartes réparties en trois collections."
+        },
+        {
+          "id": "aetherium.011",
+          "question": "Dois-je jeter mes doublons ?",
+          "aliases": [
+            "carte en double",
+            "cartes identiques"
+          ],
+          "answer": "Non. Les cartes obtenues en double sont converties en Éclats, que tu peux utiliser à l’Atelier."
+        },
+        {
+          "id": "aetherium.012",
+          "question": "Qu’est-ce que le Codex ?",
+          "aliases": [
+            "codex",
+            "album",
+            "collection"
+          ],
+          "answer": "Le Codex rassemble les cartes que tu as découvertes et te permet de suivre ta progression dans la collection."
+        },
+        {
+          "id": "aetherium.013",
+          "question": "Comment regarder une carte en grand ?",
+          "aliases": [
+            "zoom carte",
+            "recto verso",
+            "plein écran carte"
+          ],
+          "answer": "Sélectionne une carte dans le Codex pour l’examiner en plein écran et la retourner."
+        },
+        {
+          "id": "aetherium.014",
+          "question": "Quels sont les types de cartes ?",
+          "aliases": [
+            "catégories cartes",
+            "héros créatures",
+            "artefacts"
+          ],
+          "answer": "Il existe quatre catégories de cartes : les héros, les créatures, les sortilèges et les artefacts."
+        },
+        {
+          "id": "aetherium.015",
+          "question": "Qu’est-ce qu’une finition de carte ?",
+          "aliases": [
+            "holographique",
+            "chromatique",
+            "calligraphique",
+            "finition"
+          ],
+          "answer": "Une finition est une variante visuelle d’une carte. Les différents effets et leurs particularités se découvrent en jouant."
+        },
+        {
+          "id": "aetherium.016",
+          "question": "Que sont les Épreuves ?",
+          "aliases": [
+            "mini jeux",
+            "épreuves",
+            "activités"
+          ],
+          "answer": "Les Épreuves regroupent des activités qui te permettent notamment de gagner des Couronnes."
+        },
+        {
+          "id": "aetherium.017",
+          "question": "Quelle difficulté choisir pour commencer ?",
+          "aliases": [
+            "difficulté débutant",
+            "initiation"
+          ],
+          "answer": "La difficulté **Initiation** est recommandée pour découvrir les règles. Les difficultés supérieures proposent des défis plus exigeants."
+        },
+        {
+          "id": "aetherium.018",
+          "question": "Où lire les règles des mini-jeux ?",
+          "aliases": [
+            "règles épreuve",
+            "tutoriel",
+            "aide mini jeu"
+          ],
+          "answer": "Consulte la fiche de l’épreuve dans le jeu avant de la lancer."
+        },
+        {
+          "id": "aetherium.019",
+          "question": "Que sont les Expéditions ?",
+          "aliases": [
+            "expédition",
+            "parcours"
+          ],
+          "answer": "Les Expéditions proposent des parcours en plusieurs étapes dans l’univers d’Aetherium."
+        },
+        {
+          "id": "aetherium.020",
+          "question": "Qu’est-ce que le mode Confrontations ?",
+          "aliases": [
+            "confrontation",
+            "combat",
+            "alliance"
+          ],
+          "answer": "Les Confrontations sont un mode de combat stratégique en solo. Tu constitues une alliance avec les cartes que tu possèdes, puis affrontes des adversaires en choisissant tes actions."
+        },
+        {
+          "id": "aetherium.021",
+          "question": "Comment composer une alliance ?",
+          "aliases": [
+            "composition alliance",
+            "équipe confrontation"
+          ],
+          "answer": "Tu peux sélectionner une carte par catégorie. Ton alliance doit comprendre au moins un héros ou une créature."
+        },
+        {
+          "id": "aetherium.022",
+          "question": "Quelles actions sont disponibles en Confrontations ?",
+          "aliases": [
+            "éclat flux garde",
+            "actions combat",
+            "intention adverse"
+          ],
+          "answer": "Les trois actions sont **Éclat**, **Flux** et **Garde**. Consulte les règles du mode et observe l’intention de ton adversaire avant de choisir ton action."
+        },
+        {
+          "id": "aetherium.023",
+          "question": "Où voir les succès ?",
+          "aliases": [
+            "succès",
+            "objectifs",
+            "récompenses"
+          ],
+          "answer": "L’onglet **Succès** rassemble tes objectifs et ta progression. Le **Profil** te donne également accès à tes titres."
+        },
+        {
+          "id": "aetherium.024",
+          "question": "Puis-je couper la musique ?",
+          "aliases": [
+            "son",
+            "musique",
+            "bruitages",
+            "volume"
+          ],
+          "answer": "Oui. Le menu **Options**, accessible depuis l’écran titre, permet de régler la musique, les bruitages et l’ambiance sonore."
+        },
+        {
+          "id": "aetherium.025",
+          "question": "Comment sauvegarder ma collection ?",
+          "aliases": [
+            "export sauvegarde",
+            "backup",
+            "sauvegarde"
+          ],
+          "answer": "Depuis le **Profil**, utilise la fonction d’exportation de sauvegarde. Conserve le fichier obtenu dans un endroit sûr pour pouvoir restaurer ta collection si nécessaire."
+        },
+        {
+          "id": "aetherium.026",
+          "question": "Comment transférer ma collection sur un autre appareil ?",
+          "aliases": [
+            "import sauvegarde",
+            "transférer partie",
+            "changer téléphone"
+          ],
+          "answer": "Exporte ta sauvegarde depuis l’ancien appareil, puis importe le fichier dans Aetherium sur le nouvel appareil."
+        },
+        {
+          "id": "aetherium.027",
+          "question": "Faut-il jouer tous les jours ?",
+          "aliases": [
+            "quotidien",
+            "limite temps",
+            "obligation quotidienne"
+          ],
+          "answer": "Non. Tu peux jouer à ton rythme, sans obligation de connexion quotidienne."
+        },
+        {
+          "id": "aetherium.028",
+          "question": "Y aura-t-il d’autres saisons ?",
+          "aliases": [
+            "extension",
+            "saison 2",
+            "nouvelles collections"
+          ],
+          "answer": "Oui. D’autres saisons sont prévues pour enrichir Aetherium. Leur contenu et leurs dates de sortie seront communiqués dans les annonces officielles."
+        },
+        {
+          "id": "aetherium.029",
+          "question": "Quel est l’âge minimum recommandé pour Aetherium ?",
+          "aliases": [
+            "âge minimum",
+            "âge recommandé",
+            "pegi",
+            "public visé",
+            "enfants",
+            "à partir de quel âge",
+            "quel âge"
+          ],
+          "answer": "Aetherium est recommandé à partir de 7 ans. Il s’agit d’une recommandation du studio, et non d’une classification PEGI officielle."
+        },
+        {
+          "id": "aetherium.030",
+          "question": "Peut-on affronter d’autres joueurs dans le mode Confrontations ?",
+          "aliases": [
+            "pvp",
+            "multijoueur confrontations",
+            "contre un autre joueur",
+            "affronter des joueurs",
+            "confrontations en ligne",
+            "jouer contre un ami",
+            "pvp confrontations",
+            "affronter un autre joueur"
+          ],
+          "answer": "Non. Les Confrontations sont une activité de fin de jeu (endgame) en solo, conçue pour mettre à l’épreuve ta maîtrise du combat et te permettre d’expérimenter différentes stratégies."
+        },
+        {
+          "id": "aetherium.031",
+          "question": "Que sont les Circuits et quel est leur principe ?",
+          "aliases": [
+            "circuits",
+            "enchaîner des épreuves",
+            "nombre de circuits",
+            "récompenses des circuits"
+          ],
+          "answer": "Les Circuits sont des suites d’épreuves à enchaîner. Le jeu propose actuellement trois circuits de trois épreuves chacun. C’est une autre façon de gagner des Couronnes."
+        }
+      ]
+    },
+    "afterglow": {
+      "title": "Afterglow — Beyond Midnight",
+      "entries": [
+        {
+          "id": "afterglow.001",
+          "question": "Quel est le concept d’Afterglow ?",
+          "aliases": [
+            "concept",
+            "dating sim",
+            "genre"
+          ],
+          "answer": "Afterglow — Beyond Midnight est un jeu narratif de simulation de rencontres en pixel art HD. Tes conversations, tes choix et les moments partagés façonnent progressivement tes relations avec les personnages."
+        },
+        {
+          "id": "afterglow.002",
+          "question": "Afterglow est-il terminé ?",
+          "aliases": [
+            "statut",
+            "sortie",
+            "prototype"
+          ],
+          "answer": "Non. Afterglow est encore en développement. Une version jouable est accessible, mais elle ne représente pas encore l’expérience finale."
+        },
+        {
+          "id": "afterglow.003",
+          "question": "Où essayer Afterglow ?",
+          "aliases": [
+            "lien",
+            "jouer",
+            "prototype en ligne"
+          ],
+          "answer": "Tu peux [essayer Afterglow gratuitement](https://noctiloom-studio.github.io/Afterglow/) dans ton navigateur. Il s’agit d’une version en développement."
+        },
+        {
+          "id": "afterglow.004",
+          "question": "Afterglow est-il gratuit ?",
+          "aliases": [
+            "prix",
+            "gratuit",
+            "romances payantes"
+          ],
+          "answer": "Oui. Afterglow est destiné à être entièrement gratuit, sans abonnement ni achat en argent réel."
+        },
+        {
+          "id": "afterglow.005",
+          "question": "Où se déroule l’histoire ?",
+          "aliases": [
+            "ville",
+            "lunea",
+            "univers"
+          ],
+          "answer": "L’histoire se déroule à Lunéa, une ville située au bord de la mer."
+        },
+        {
+          "id": "afterglow.006",
+          "question": "Combien de personnages principaux sont présentés ?",
+          "aliases": [
+            "nombre protagonistes",
+            "combien personnages"
+          ],
+          "answer": "Afterglow présente quatre personnages principaux aux personnalités distinctes, que tu peux apprendre à connaître au fil de ton aventure."
+        },
+        {
+          "id": "afterglow.007",
+          "question": "Comment se construisent les relations ?",
+          "aliases": [
+            "romance",
+            "affinité",
+            "confiance",
+            "relation"
+          ],
+          "answer": "Les relations se construisent progressivement, au fil des conversations, de tes choix et des moments partagés avec les personnages."
+        },
+        {
+          "id": "afterglow.008",
+          "question": "Mes réponses ont-elles une importance ?",
+          "aliases": [
+            "choix dialogue",
+            "conséquences choix"
+          ],
+          "answer": "Oui. Les réponses que tu choisis pendant les conversations contribuent à façonner tes relations et ton parcours."
+        },
+        {
+          "id": "afterglow.009",
+          "question": "Comment fonctionnent les rendez-vous ?",
+          "aliases": [
+            "date",
+            "invitation",
+            "activité à deux"
+          ],
+          "answer": "Les invitations et les activités partagées te permettent de passer du temps avec les personnages. Les possibilités se découvrent au fil du jeu."
+        },
+        {
+          "id": "afterglow.010",
+          "question": "Qu’est-ce que le Glow ?",
+          "aliases": [
+            "glow",
+            "argent",
+            "monnaie"
+          ],
+          "answer": "Le Glow est la monnaie virtuelle du jeu. Certaines activités et sorties nécessitent d’en dépenser."
+        },
+        {
+          "id": "afterglow.011",
+          "question": "À quoi sert le travail ?",
+          "aliases": [
+            "travailler",
+            "gagner glow",
+            "emploi"
+          ],
+          "answer": "Le travail te permet de gagner du Glow pour financer les activités de ton quotidien."
+        },
+        {
+          "id": "afterglow.012",
+          "question": "Comment trouver les lieux ?",
+          "aliases": [
+            "guide urbain",
+            "carte",
+            "se déplacer"
+          ],
+          "answer": "Le **Guide Urbain** te permet de repérer les lieux accessibles de Lunéa."
+        },
+        {
+          "id": "afterglow.013",
+          "question": "Puis-je personnaliser mon personnage ?",
+          "aliases": [
+            "personnalisation",
+            "avatar",
+            "apparence"
+          ],
+          "answer": "La personnalisation du personnage fait partie des fonctionnalités présentées pour Afterglow. Les possibilités peuvent évoluer tant que le jeu est en développement."
+        },
+        {
+          "id": "afterglow.014",
+          "question": "À partir de quel âge Afterglow est-il recommandé ?",
+          "aliases": [
+            "âge",
+            "pegi",
+            "public"
+          ],
+          "answer": "Afterglow est recommandé à partir de 16 ans. Il s’agit d’une recommandation du studio, et non d’une classification PEGI officielle."
+        },
+        {
+          "id": "afterglow.015",
+          "question": "Comment sauvegarder ma partie ?",
+          "aliases": [
+            "sauvegarde",
+            "export",
+            "import"
+          ],
+          "answer": "La version actuelle conserve ta progression dans le navigateur et permet d’exporter ou d’importer une sauvegarde. La compatibilité des sauvegardes peut évoluer pendant le développement."
+        },
+        {
+          "id": "afterglow.016",
+          "question": "Peut-on jouer sur téléphone ?",
+          "aliases": [
+            "mobile",
+            "tablette",
+            "installation"
+          ],
+          "answer": "Oui. Afterglow est conçu pour les navigateurs modernes sur ordinateur, smartphone et tablette. Il peut aussi être installé sur les appareils compatibles."
+        },
+        {
+          "id": "afterglow.017",
+          "question": "Peut-on jouer quel que soit son genre ?",
+          "aliases": [
+            "genre du joueur",
+            "romances mixtes",
+            "jouer homme ou femme",
+            "genre du personnage joueur"
+          ],
+          "answer": "Oui. Quel que soit ton genre, tu peux développer des relations avec les personnages d’Afterglow."
+        },
+        {
+          "id": "afterglow.018",
+          "question": "Combien de temps dure une partie ?",
+          "aliases": [
+            "durée de jeu",
+            "temps de jeu",
+            "combien d’heures",
+            "durée des quatre romances",
+            "durée avec scènes secondaires",
+            "durée de jeu",
+            "combien d’heures pour les quatre romances"
+          ],
+          "answer": "Compte environ 1 à 4 heures pour parcourir les trames principales des quatre romances, et jusqu’à environ 6 heures en incluant les scènes secondaires. Cette estimation dépend notamment de ta vitesse de lecture."
+        },
+        {
+          "id": "afterglow.019",
+          "question": "Faut-il choisir une seule romance ou peut-on développer plusieurs relations simultanément ?",
+          "aliases": [
+            "plusieurs romances",
+            "relations simultanées",
+            "plusieurs relations",
+            "une seule romance",
+            "romances en parallèle",
+            "plusieurs romances en même temps",
+            "romances simultanées"
+          ],
+          "answer": "Tu peux développer plusieurs relations en parallèle, mais tu ne peux mener qu’une seule romance à son terme."
+        }
+      ]
+    },
+    "outer": {
+      "title": "Outer Reach Online",
+      "entries": [
+        {
+          "id": "outer.001",
+          "question": "Quel est le concept d’Outer Reach Online ?",
+          "aliases": [
+            "concept",
+            "genre",
+            "objectif"
+          ],
+          "answer": "Outer Reach Online est un jeu spatial en 2D, en vue de dessus. Tu pilotes un vaisseau, explores des secteurs, prospectes et récoltes des ressources."
+        },
+        {
+          "id": "outer.002",
+          "question": "Le jeu est-il terminé ?",
+          "aliases": [
+            "statut",
+            "prototype",
+            "sortie"
+          ],
+          "answer": "Non. Outer Reach Online est encore en développement. Une version jouable permet déjà de découvrir le pilotage, l’exploration et le minage."
+        },
+        {
+          "id": "outer.003",
+          "question": "Où jouer ?",
+          "aliases": [
+            "lien",
+            "accès",
+            "jouer"
+          ],
+          "answer": "Tu peux [essayer Outer Reach Online gratuitement](https://noctiloom-studio.github.io/Outer-Reach/) dans ton navigateur. Le jeu est encore en développement."
+        },
+        {
+          "id": "outer.004",
+          "question": "Est-ce un MMO ?",
+          "aliases": [
+            "mmo",
+            "mmorpg",
+            "jouer en solo",
+            "mode solo",
+            "multijoueur actuellement disponible",
+            "jouer en ligne avec des amis actuellement"
+          ],
+          "answer": "Non, la version actuellement accessible est une expérience solo. Le nom Outer Reach Online ne signifie pas qu’un mode multijoueur est déjà disponible."
+        },
+        {
+          "id": "outer.005",
+          "question": "Comment piloter sur ordinateur ?",
+          "aliases": [
+            "clavier",
+            "touches",
+            "commandes",
+            "déplacement"
+          ],
+          "answer": "Tu peux piloter ton vaisseau avec les flèches directionnelles ou les touches ZQSD ou WASD de ton clavier."
+        },
+        {
+          "id": "outer.006",
+          "question": "Comment piloter sur téléphone ?",
+          "aliases": [
+            "tactile",
+            "mobile",
+            "joystick"
+          ],
+          "answer": "Utilise le joystick affiché à l’écran."
+        },
+        {
+          "id": "outer.007",
+          "question": "À quoi sert le scanner ?",
+          "aliases": [
+            "scanner",
+            "scan",
+            "identifier"
+          ],
+          "answer": "Le scanner te permet d’identifier les contacts et les gisements avant d’interagir avec eux."
+        },
+        {
+          "id": "outer.008",
+          "question": "Comment miner ?",
+          "aliases": [
+            "minage",
+            "minerai",
+            "astéroïde"
+          ],
+          "answer": "Identifie un gisement avec ton scanner, approche-toi, puis utilise la commande de minage lorsque tu es à portée."
+        },
+        {
+          "id": "outer.009",
+          "question": "À quoi sert la soute ?",
+          "aliases": [
+            "cargo",
+            "soute",
+            "m3",
+            "volume"
+          ],
+          "answer": "La soute contient les ressources transportées par ton vaisseau. Sa capacité est exprimée en mètres cubes (m³)."
+        },
+        {
+          "id": "outer.010",
+          "question": "Comment vendre les minerais ?",
+          "aliases": [
+            "vente",
+            "crédits",
+            "vendre"
+          ],
+          "answer": "Amarre-toi à une station compatible pour vendre tes minerais et obtenir des crédits."
+        },
+        {
+          "id": "outer.011",
+          "question": "Puis-je changer de vaisseau ?",
+          "aliases": [
+            "acheter vaisseau",
+            "changer coque",
+            "hangar"
+          ],
+          "answer": "Oui. Les stations permettent d’acheter et d’activer les vaisseaux disponibles dans la version actuelle."
+        },
+        {
+          "id": "outer.012",
+          "question": "À quoi servent les modules ?",
+          "aliases": [
+            "module",
+            "équipement"
+          ],
+          "answer": "Les modules permettent de modifier l’équipement de ton vaisseau selon les possibilités offertes par les stations."
+        },
+        {
+          "id": "outer.013",
+          "question": "Comment changer de secteur ?",
+          "aliases": [
+            "porte saut",
+            "voyager",
+            "saut"
+          ],
+          "answer": "Identifie une porte de saut, approche-toi à faible vitesse, puis utilise la commande **Sauter**."
+        },
+        {
+          "id": "outer.014",
+          "question": "Tous les secteurs sont-ils identiques ?",
+          "aliases": [
+            "danger",
+            "orion",
+            "secteur"
+          ],
+          "answer": "Non. Le protocole ORION distingue plusieurs niveaux de danger. À toi d’explorer les secteurs pour découvrir leurs particularités."
+        },
+        {
+          "id": "outer.015",
+          "question": "Ma progression est-elle sauvegardée ?",
+          "aliases": [
+            "sauvegarde",
+            "export",
+            "progression permanente"
+          ],
+          "answer": "Non. La sauvegarde permanente de la progression n’est pas encore disponible dans la version actuelle. Cette information pourra évoluer avec les mises à jour."
+        },
+        {
+          "id": "outer.016",
+          "question": "Le jeu fonctionne-t-il hors ligne ?",
+          "aliases": [
+            "offline",
+            "sans connexion"
+          ],
+          "answer": "Oui, la version solo d’Outer Reach Online est présentée comme jouable hors connexion après un chargement ou une installation compatible."
+        },
+        {
+          "id": "outer.017",
+          "question": "Outer Reach Online proposera-t-il un mode multijoueur ?",
+          "aliases": [
+            "multijoueur prévu",
+            "mode multijoueur à venir",
+            "jouer avec des amis à l’avenir",
+            "futur mmo",
+            "multijoueur",
+            "multijoueur prévu",
+            "jouer à plusieurs à l’avenir"
+          ],
+          "answer": "Peut-être, peut-être pas ! Le studio n’a pas confirmé de mode multijoueur à ce jour."
+        },
+        {
+          "id": "outer.018",
+          "question": "Quel est l’âge minimum recommandé pour jouer ?",
+          "aliases": [
+            "âge recommandé",
+            "âge minimum",
+            "public visé",
+            "pegi",
+            "à partir de quel âge"
+          ],
+          "answer": "Outer Reach Online est recommandé à partir de 12 ans. Il s’agit d’une recommandation du studio, et non d’une classification PEGI officielle."
+        }
+      ]
+    },
+    "dumpling": {
+      "title": "Dumpling Legends",
+      "entries": [
+        {
+          "id": "dumpling.001",
+          "question": "Quel est le concept de Dumpling Legends ?",
+          "aliases": [
+            "concept",
+            "genre",
+            "rpg"
+          ],
+          "answer": "Dumpling Legends est un jeu de rôle (RPG) centré sur la collection de héros Dumplings, dans un univers de fantasy d’inspiration asiatique en pixel art HD."
+        },
+        {
+          "id": "dumpling.002",
+          "question": "Le jeu est-il disponible ?",
+          "aliases": [
+            "statut",
+            "sortie",
+            "jouer"
+          ],
+          "answer": "Dumpling Legends est encore en développement. Tu peux suivre son évolution depuis la bibliothèque du studio."
+        },
+        {
+          "id": "dumpling.003",
+          "question": "Le jeu sera-t-il gratuit ?",
+          "aliases": [
+            "prix",
+            "gratuit",
+            "gacha payant"
+          ],
+          "answer": "Oui. Dumpling Legends sera entièrement gratuit, sans achat en argent réel."
+        },
+        {
+          "id": "dumpling.004",
+          "question": "À quoi servent les invocations ?",
+          "aliases": [
+            "invocation",
+            "recrutement",
+            "tirage"
+          ],
+          "answer": "Les invocations servent à recruter des héros pour ta collection."
+        },
+        {
+          "id": "dumpling.005",
+          "question": "Quel est le principe des équipes ?",
+          "aliases": [
+            "équipe",
+            "composition",
+            "héros"
+          ],
+          "answer": "Tu constitues une équipe avec les héros de ta collection avant de participer aux activités de combat."
+        },
+        {
+          "id": "dumpling.006",
+          "question": "Quelles activités sont présentées ?",
+          "aliases": [
+            "campagne",
+            "raids",
+            "combat"
+          ],
+          "answer": "La campagne et les raids font partie des activités de combat présentées pour le jeu. Leur contenu reste à découvrir."
+        },
+        {
+          "id": "dumpling.007",
+          "question": "Est-il pensé pour le téléphone ?",
+          "aliases": [
+            "mobile",
+            "portrait",
+            "tablette"
+          ],
+          "answer": "Oui. Dumpling Legends est conçu en priorité pour les smartphones utilisés en mode portrait."
+        },
+        {
+          "id": "dumpling.008",
+          "question": "Quel est le style graphique ?",
+          "aliases": [
+            "chibi",
+            "pixel art",
+            "fantasy asiatique"
+          ],
+          "answer": "Le jeu associe le pixel art HD, des héros au style chibi et un univers de fantasy d’inspiration asiatique."
+        },
+        {
+          "id": "dumpling.009",
+          "question": "Quel est l’âge minimum recommandé pour jouer ?",
+          "aliases": [
+            "âge recommandé",
+            "âge minimum",
+            "public visé",
+            "pegi",
+            "à partir de quel âge"
+          ],
+          "answer": "Dumpling Legends est recommandé à partir de 7 ans. Il s’agit d’une recommandation du studio, et non d’une classification PEGI officielle."
+        },
+        {
+          "id": "dumpling.010",
+          "question": "Le jeu proposera-t-il une arène permettant d’affronter d’autres joueurs ?",
+          "aliases": [
+            "arène pvp",
+            "arène multijoueur",
+            "affronter d’autres joueurs",
+            "combat entre joueurs",
+            "pvp",
+            "arène"
+          ],
+          "answer": "Le créateur aimerait proposer une arène permettant d’affronter d’autres joueurs à l’avenir. Cette fonctionnalité reste une possibilité, sans confirmation ni date annoncée."
+        }
+      ]
+    },
+    "sunrain": {
+      "title": "SunRain",
+      "entries": [
+        {
+          "id": "sunrain.001",
+          "question": "Quel est le concept de SunRain ?",
+          "aliases": [
+            "concept",
+            "genre",
+            "objectif"
+          ],
+          "answer": "SunRain est un jeu d’exploration scientifique et de restauration biologique qui se déroule sur une Terre profondément transformée."
+        },
+        {
+          "id": "sunrain.002",
+          "question": "Le jeu est-il sorti ?",
+          "aliases": [
+            "statut",
+            "disponible",
+            "sortie"
+          ],
+          "answer": "Non. SunRain est encore en développement. Tu peux suivre son évolution depuis la bibliothèque du studio."
+        },
+        {
+          "id": "sunrain.003",
+          "question": "SunRain sera-t-il gratuit ?",
+          "aliases": [
+            "prix",
+            "gratuit"
+          ],
+          "answer": "Oui. SunRain sera entièrement gratuit, comme les autres jeux du studio."
+        },
+        {
+          "id": "sunrain.004",
+          "question": "Quel est le rôle du joueur ?",
+          "aliases": [
+            "arche",
+            "station",
+            "mission"
+          ],
+          "answer": "Depuis une station orbitale, tu observes et étudies le monde afin de participer à sa restauration biologique."
+        },
+        {
+          "id": "sunrain.005",
+          "question": "À quoi sert le scanner ?",
+          "aliases": [
+            "scanner",
+            "observation",
+            "analyse"
+          ],
+          "answer": "Le scanner est un outil d’observation et d’analyse qui t’aide à découvrir le monde de SunRain."
+        },
+        {
+          "id": "sunrain.006",
+          "question": "À quoi sert le Jardin ?",
+          "aliases": [
+            "jardin",
+            "terrarium",
+            "cultures"
+          ],
+          "answer": "Le Jardin te permet de gérer tes terrariums et d’observer les organismes que tu as découverts."
+        },
+        {
+          "id": "sunrain.007",
+          "question": "À quoi sert le Codex ?",
+          "aliases": [
+            "codex",
+            "archives",
+            "collection"
+          ],
+          "answer": "Le Codex rassemble les connaissances acquises au fil de tes découvertes."
+        },
+        {
+          "id": "sunrain.008",
+          "question": "Quelles sont les saisons ?",
+          "aliases": [
+            "saisons",
+            "torrents",
+            "accalmie",
+            "fournaises"
+          ],
+          "answer": "Le monde de SunRain est rythmé par trois saisons : les Torrents, l’Accalmie et les Fournaises."
+        },
+        {
+          "id": "sunrain.009",
+          "question": "Puis-je connaître toutes les espèces avant de jouer ?",
+          "aliases": [
+            "liste espèces",
+            "organismes inconnus",
+            "espèces rares"
+          ],
+          "answer": "Pour préserver le plaisir de la découverte, les organismes encore inconnus ne sont pas dévoilés à l’avance."
+        },
+        {
+          "id": "sunrain.010",
+          "question": "Sur quel appareil est-il pensé ?",
+          "aliases": [
+            "mobile",
+            "smartphone",
+            "portrait"
+          ],
+          "answer": "SunRain est conçu en priorité pour les smartphones utilisés en mode portrait."
+        },
+        {
+          "id": "sunrain.011",
+          "question": "Quel est l’âge minimum recommandé pour jouer ?",
+          "aliases": [
+            "âge recommandé",
+            "âge minimum",
+            "public visé",
+            "pegi",
+            "à partir de quel âge"
+          ],
+          "answer": "SunRain est recommandé à partir de 16 ans. Il s’agit d’une recommandation du studio, et non d’une classification PEGI officielle."
+        }
+      ]
+    },
+    "last": {
+      "title": "Last Signal",
+      "entries": [
+        {
+          "id": "last.001",
+          "question": "Quel est le concept de Last Signal ?",
+          "aliases": [
+            "concept",
+            "genre",
+            "objectif"
+          ],
+          "answer": "Last Signal est un jeu de survie spatiale et de progression incrémentale en pixel art. À bord d’un vaisseau perdu dans l’espace, tu dois prendre des décisions et faire face à l’inconnu."
+        },
+        {
+          "id": "last.002",
+          "question": "Où jouer à Last Signal ?",
+          "aliases": [
+            "lien",
+            "jouer",
+            "accès"
+          ],
+          "answer": "Tu peux [jouer gratuitement à Last Signal](https://noctiloom-studio.github.io/Last-Signal/) dans ton navigateur. Le jeu est actuellement en bêta technique."
+        },
+        {
+          "id": "last.003",
+          "question": "Est-ce gratuit ?",
+          "aliases": [
+            "prix",
+            "gratuit",
+            "abonnement"
+          ],
+          "answer": "Oui. Last Signal est entièrement gratuit, sans achat en argent réel ni inscription obligatoire."
+        },
+        {
+          "id": "last.004",
+          "question": "Quel est le point de départ de l’histoire ?",
+          "aliases": [
+            "histoire",
+            "arche 09",
+            "vaisseau"
+          ],
+          "answer": "Après un incident, l’ARCHE-09 dérive loin de sa route initiale. Ton aventure commence à bord du vaisseau."
+        },
+        {
+          "id": "last.005",
+          "question": "Qu’est-ce qu’un jeu incrémental ?",
+          "aliases": [
+            "jeu idle",
+            "jeu incrémental",
+            "définition incrémental",
+            "principe incrémental"
+          ],
+          "answer": "Un jeu incrémental repose sur une progression graduelle qui se construit au fil du temps et des décisions du joueur."
+        },
+        {
+          "id": "last.006",
+          "question": "Ma progression continue-t-elle en mon absence ?",
+          "aliases": [
+            "absence",
+            "progression hors ligne",
+            "progression en mon absence",
+            "progresser sans jouer",
+            "progression idle"
+          ],
+          "answer": "Oui. Ta progression peut continuer à évoluer même lorsque tu ne joues pas."
+        },
+        {
+          "id": "last.007",
+          "question": "Comment ma partie est-elle sauvegardée ?",
+          "aliases": [
+            "sauvegarde",
+            "sauvegarde automatique",
+            "autosave",
+            "où est ma sauvegarde"
+          ],
+          "answer": "Ta progression est sauvegardée automatiquement dans le navigateur que tu utilises, sur ton appareil."
+        },
+        {
+          "id": "last.008",
+          "question": "Puis-je perdre ma partie en vidant le navigateur ?",
+          "aliases": [
+            "effacer cookies",
+            "vider données",
+            "perte sauvegarde"
+          ],
+          "answer": "Oui. Supprimer les données du site ou du navigateur peut effacer ta sauvegarde locale."
+        },
+        {
+          "id": "last.009",
+          "question": "Dois-je créer un compte ?",
+          "aliases": [
+            "inscription",
+            "compte"
+          ],
+          "answer": "Non, aucun compte n’est nécessaire pour jouer."
+        },
+        {
+          "id": "last.010",
+          "question": "Peut-on jouer sur mobile ?",
+          "aliases": [
+            "téléphone",
+            "pc",
+            "tablette"
+          ],
+          "answer": "Oui. Last Signal est conçu pour les ordinateurs, les smartphones et les tablettes."
+        },
+        {
+          "id": "last.011",
+          "question": "Quel est le statut officiel de Last Signal ?",
+          "aliases": [
+            "statut",
+            "bêta technique",
+            "alpha",
+            "release",
+            "version complète"
+          ],
+          "answer": "Last Signal est actuellement en bêta technique. Il est jouable, mais son contenu et ses fonctionnalités peuvent encore évoluer."
+        },
+        {
+          "id": "last.012",
+          "question": "Quel est le public visé ?",
+          "aliases": [
+            "âge minimum",
+            "âge recommandé",
+            "quel âge",
+            "pegi"
+          ],
+          "answer": "Last Signal est recommandé à partir de 12 ans. Il s’agit d’une recommandation du studio, et non d’une classification PEGI officielle."
+        }
+      ]
+    },
+    "tavern": {
+      "title": "Tavern to Crown",
+      "entries": [
+        {
+          "id": "tavern.001",
+          "question": "Quel est le concept de Tavern to Crown ?",
+          "aliases": [
+            "concept",
+            "genre",
+            "objectif"
+          ],
+          "answer": "Tavern to Crown est un jeu de taverne médiévale en pixel art HD. Tu y progresses en renommée grâce à des mini-jeux aux mises exclusivement virtuelles, avec des titres et des équipements à découvrir. Le jeu est encore en développement."
+        },
+        {
+          "id": "tavern.002",
+          "question": "Est-ce un casino avec de l’argent réel ?",
+          "aliases": [
+            "casino réel",
+            "argent réel",
+            "mises",
+            "pari"
+          ],
+          "answer": "Non. Les mises et les gains du jeu sont exclusivement virtuels et n’ont aucune valeur monétaire."
+        },
+        {
+          "id": "tavern.003",
+          "question": "Puis-je retirer mes gains ?",
+          "aliases": [
+            "retrait",
+            "cash out",
+            "convertir pièces"
+          ],
+          "answer": "Non. Les pièces virtuelles ne peuvent pas être converties en argent réel."
+        },
+        {
+          "id": "tavern.004",
+          "question": "À quoi sert la renommée ?",
+          "aliases": [
+            "renommée",
+            "rang",
+            "titre"
+          ],
+          "answer": "La renommée est un indicateur de progression qui permet d’accéder à de nouveaux rangs et à de nouvelles activités."
+        },
+        {
+          "id": "tavern.005",
+          "question": "À quoi servent les équipements ?",
+          "aliases": [
+            "équipement",
+            "tenue",
+            "bonus"
+          ],
+          "answer": "Les équipements permettent de personnaliser ton héros et peuvent offrir des bonus en jeu. Les détails seront à découvrir lorsque le jeu sera disponible."
+        },
+        {
+          "id": "tavern.006",
+          "question": "Comment choisir une activité ?",
+          "aliases": [
+            "tables",
+            "choisir une activité",
+            "accéder aux mini-jeux"
+          ],
+          "answer": "Tavern to Crown est encore en développement. Les modalités d’accès aux activités seront précisées lorsque le jeu sera disponible."
+        },
+        {
+          "id": "tavern.007",
+          "question": "Puis-je consulter mon historique ?",
+          "aliases": [
+            "historique",
+            "parties passées"
+          ],
+          "answer": "Tavern to Crown n’est pas encore disponible officiellement. Les fonctionnalités de suivi des parties seront précisées lors d’une annonce publique."
+        },
+        {
+          "id": "tavern.008",
+          "question": "Puis-je régler les sons ?",
+          "aliases": [
+            "son",
+            "animation gain",
+            "options"
+          ],
+          "answer": "Les options de personnalisation de l’expérience de jeu seront précisées lorsque Tavern to Crown sera disponible."
+        },
+        {
+          "id": "tavern.009",
+          "question": "Comment ma progression est-elle conservée ?",
+          "aliases": [
+            "sauvegarde",
+            "autosave"
+          ],
+          "answer": "Tavern to Crown est encore en développement. Les modalités de sauvegarde de la progression seront précisées pour la version publique."
+        },
+        {
+          "id": "tavern.010",
+          "question": "Comment reprendre ma partie sur un autre appareil ?",
+          "aliases": [
+            "synchro",
+            "google",
+            "changer appareil"
+          ],
+          "answer": "Le jeu n’est pas encore disponible officiellement. Les possibilités de reprise d’une partie sur un autre appareil restent à confirmer."
+        },
+        {
+          "id": "tavern.011",
+          "question": "Pourra-t-on transférer une sauvegarde vers la version publique ?",
+          "aliases": [
+            "transférer une sauvegarde vers la version publique",
+            "importer une ancienne partie",
+            "transfert de sauvegarde vers la sortie"
+          ],
+          "answer": "Aucune version publique officielle n’est disponible pour le moment. Les possibilités de transfert de sauvegarde seront précisées si elles sont confirmées."
+        },
+        {
+          "id": "tavern.012",
+          "question": "Où jouer à Tavern to Crown ?",
+          "aliases": [
+            "lien officiel",
+            "lien du jeu",
+            "où jouer",
+            "accès public",
+            "sortie",
+            "date de sortie",
+            "disponible",
+            "statut",
+            "release",
+            "lien officiel tavern to crown",
+            "où télécharger tavern to crown"
+          ],
+          "answer": "Tavern to Crown est encore en développement. Aucun lien officiel permettant d’y jouer n’est disponible pour le moment. Suis les annonces du studio pour connaître sa sortie."
+        },
+        {
+          "id": "tavern.013",
+          "question": "Quel est le public visé ?",
+          "aliases": [
+            "âge minimum",
+            "âge recommandé",
+            "quel âge",
+            "pegi"
+          ],
+          "answer": "Tavern to Crown est recommandé à partir de 16 ans. Il s’agit d’une recommandation du studio, et non d’une classification PEGI officielle."
+        },
+        {
+          "id": "tavern.014",
+          "question": "Peut-on déjà suivre Tavern to Crown dans la bibliothèque Noctiloom Studio ?",
+          "aliases": [
+            "suivre le jeu",
+            "présence dans la bibliothèque",
+            "disponible dans la bibliothèque",
+            "ajouter aux favoris",
+            "fiche du jeu"
+          ],
+          "answer": "Pas encore. Tavern to Crown est en développement et ne dispose pas encore d’une fiche à suivre dans la bibliothèque."
+        }
+      ]
+    },
+    "tidelands": {
+      "title": "Tidelands",
+      "entries": [
+        {
+          "id": "tidelands.001",
+          "question": "Quel est le concept de Tidelands ?",
+          "aliases": [
+            "concept",
+            "c’est quoi tidelands",
+            "principe du jeu",
+            "but du jeu",
+            "genre",
+            "exploration",
+            "marées"
+          ],
+          "answer": "Tidelands est un jeu de survie et d’exploration dans lequel tu découvres des îles et leurs secrets au rythme des marées."
+        },
+        {
+          "id": "tidelands.002",
+          "question": "Quel est le statut actuel de Tidelands ?",
+          "aliases": [
+            "statut",
+            "sortie",
+            "disponibilité",
+            "développement",
+            "jeu terminé",
+            "où jouer",
+            "lien pour jouer"
+          ],
+          "answer": "Tidelands est actuellement en développement. Tu peux suivre les annonces officielles du studio pour connaître son évolution."
+        },
+        {
+          "id": "tidelands.003",
+          "question": "Tidelands sera-t-il entièrement gratuit ?",
+          "aliases": [
+            "gratuit",
+            "prix",
+            "payant",
+            "combien coûte",
+            "achat en argent réel"
+          ],
+          "answer": "Oui. Tidelands sera entièrement gratuit, comme les autres jeux de Noctiloom Studio."
+        },
+        {
+          "id": "tidelands.004",
+          "question": "Sur quels appareils pourra-t-on jouer ?",
+          "aliases": [
+            "appareils",
+            "plateformes",
+            "mobile",
+            "pc",
+            "tablette",
+            "navigateur",
+            "ordinateur"
+          ],
+          "answer": "Tidelands est destiné aux appareils équipés d’un navigateur Internet compatible, notamment les ordinateurs, les smartphones et les tablettes."
+        },
+        {
+          "id": "tidelands.005",
+          "question": "Où pourra-t-on suivre les actualités de Tidelands ?",
+          "aliases": [
+            "actualités",
+            "nouvelles",
+            "annonces",
+            "suivre le jeu",
+            "discord",
+            "news",
+            "actualités tidelands",
+            "discord tidelands"
+          ],
+          "answer": "Suis les actualités de Tidelands sur le [Discord officiel de Noctiloom Studio](https://discord.gg/gH3fErCAXx)."
+        }
+      ]
+    }
+  }
+}
