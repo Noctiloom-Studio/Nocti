@@ -1,0 +1,131 @@
+import { createPublicKey, verify } from "node:crypto";
+
+const APPLICATION = "1578883486050427100";
+const GUILD = "1562904114516459521";
+const OWNER = "505719844423860225";
+const PROJECTS = {
+  aetherium: ["Aetherium", 0x83dfd5, "https://noctiloom-studio.github.io/Aetherium/"],
+  afterglow: ["Afterglow — Beyond Midnight", 0xc48157],
+  outer: ["Outer Reach Online", 0x6da9df],
+  dumpling: ["Dumpling Legends", 0xf0b77a],
+  sunrain: ["SunRain", 0x9aca83],
+  tidelands: ["Tidelands", 0x70b6be],
+  last: ["Last Signal", 0x9e9fe5],
+  library: ["Bibliothèque Noctiloom Studio", 0x83dfd5, "https://noctiloom-studio.github.io/"],
+  studio: ["Noctiloom Studio", 0x83dfd5],
+  nocti: ["Nocti", 0x83dfd5],
+  other: ["Autre projet", 0x83dfd5],
+};
+const TYPES = {
+  update: "Mise à jour", info: "Infos", project: "Projet", fix: "Corrections",
+  release: "Sortie", maintenance: "Maintenance", event: "Événement",
+  dev: "Journal de développement", feedback: "Appel à retours", other: "Autre annonce",
+};
+const NO_MENTIONS = { parse: [] };
+const privateReply = (content) => ({ type: 4, data: { content, flags: 64, allowed_mentions: NO_MENTIONS } });
+const label = (name, component) => ({ type: 18, label: name, component });
+const select = (custom_id, options) => ({ type: 3, custom_id, options, required: true });
+const row = (...components) => ({ type: 1, components });
+
+function modal() {
+  return { type: 9, data: { custom_id: "nocti:draft", title: "Annonce Noctiloom Studio", components: [
+    label("Jeu ou appli", select("project", Object.entries(PROJECTS).map(([value, [label]]) => ({ value, label })))),
+    label("Type de message", select("category", Object.entries(TYPES).map(([value, label]) => ({ value, label })))),
+    label("Titre", { type: 4, custom_id: "headline", style: 1, required: true, max_length: 120 }),
+    label("Contenu", { type: 4, custom_id: "body", style: 2, required: true, max_length: 3900, placeholder: "Écris ton message ou colle tes notes. Le Markdown Discord est accepté." }),
+    label("Salon de publication", { type: 8, custom_id: "channel", channel_types: [0, 5], required: true }),
+  ] } };
+}
+
+function playLink(url, name) {
+  if (!url) return [];
+  return [{ type: 2, style: 5, label: name === "Aetherium" ? "Jouer à Aetherium" : "Ouvrir la bibliothèque", url }];
+}
+
+function preview(data) {
+  const fields = Object.fromEntries(data.components.map(({ component }) => [component.custom_id, component]));
+  const projectKey = fields.project?.values?.[0];
+  const typeKey = fields.category?.values?.[0];
+  const project = Object.hasOwn(PROJECTS, projectKey) && PROJECTS[projectKey];
+  const category = Object.hasOwn(TYPES, typeKey) && TYPES[typeKey];
+  const channel = fields.channel?.values?.[0];
+  const title = fields.headline?.value?.trim();
+  const description = fields.body?.value?.trim();
+  if (!project || !category || !/^\d{17,20}$/.test(channel) || !title || !description || title.length > 120 || description.length > 3900) {
+    return privateReply("Vérifie les champs et relance /nocti.");
+  }
+  const [name, color, url] = project;
+  return { type: 4, data: {
+    flags: 64, content: "Aperçu privé · salon choisi <#" + channel + ">",
+    embeds: [{ author: { name }, title, description, color, footer: { text: category + " • Noctiloom Studio" } }],
+    allowed_mentions: NO_MENTIONS,
+    components: [row({ type: 2, style: 3, label: "Publier dans le salon", custom_id: "nocti:publish:" + channel + ":" + projectKey }, ...playLink(url, name))],
+  } };
+}
+
+async function publish(interaction, token, send) {
+  const [, , channel, projectKey] = interaction.data.custom_id.split(":");
+  const project = Object.hasOwn(PROJECTS, projectKey) && PROJECTS[projectKey];
+  const source = interaction.message;
+  const embed = source?.embeds?.[0];
+  if (!project || !/^\d{17,20}$/.test(channel) || !embed || !source.id) {
+    return privateReply("Cet aperçu a expiré. Relance /nocti.");
+  }
+  if (!token) return privateReply("Nocti est en attente de configuration.");
+  const [name, , url] = project;
+  const links = playLink(url, name);
+  try {
+    const response = await send("https://discord.com/api/v10/channels/" + channel + "/messages", {
+      method: "POST",
+      headers: { authorization: "Bot " + token, "content-type": "application/json" },
+      body: JSON.stringify({
+        embeds: [{ author: { name }, title: embed.title, description: embed.description, color: embed.color, footer: { text: embed.footer.text } }],
+        components: links.length ? [row(...links)] : [], allowed_mentions: NO_MENTIONS,
+        nonce: source.id, enforce_nonce: true,
+      }),
+      signal: AbortSignal.timeout(1900),
+    });
+    if (response.status === 403 || response.status === 404) {
+      return privateReply("Vérifie que Nocti peut voir ce salon, envoyer des messages et intégrer des liens.");
+    }
+    if (!response.ok) return privateReply("Discord a refusé la publication. Réessaie depuis l’aperçu.");
+    const message = await response.json();
+    return { type: 7, data: {
+      content: "Annonce publiée dans <#" + channel + ">. [Voir le message](https://discord.com/channels/" + GUILD + "/" + channel + "/" + message.id + ")",
+      embeds: [], components: [], allowed_mentions: NO_MENTIONS,
+    } };
+  } catch {
+    return privateReply("Discord n’a pas confirmé la publication. Vérifie le salon avant de réessayer.");
+  }
+}
+
+export async function handle(request, env = process.env, send = fetch) {
+  if (request.method !== "POST") return new Response("Nocti · Discord", { status: 405 });
+  const timestamp = request.headers.get("x-signature-timestamp") ?? "";
+  const signature = request.headers.get("x-signature-ed25519") ?? "";
+  const publicKey = env.DISCORD_PUBLIC_KEY ?? "";
+  if (!/^[a-f0-9]{64}$/i.test(publicKey) || !/^[a-f0-9]{128}$/i.test(signature) ||
+      !/^\d{10}$/.test(timestamp) || Math.abs(Date.now() - Number(timestamp) * 1000) > 300000) {
+    return new Response("Signature invalide", { status: 401 });
+  }
+  const raw = Buffer.from(await request.arrayBuffer());
+  const key = createPublicKey({ key: Buffer.from("302a300506032b6570032100" + publicKey, "hex"), format: "der", type: "spki" });
+  if (!verify(null, Buffer.concat([Buffer.from(timestamp), raw]), key, Buffer.from(signature, "hex"))) {
+    return new Response("Signature invalide", { status: 401 });
+  }
+  let interaction;
+  try { interaction = JSON.parse(raw); } catch { return new Response("Requête invalide", { status: 400 }); }
+  if (interaction.type === 1) return Response.json({ type: 1 });
+  if (interaction.application_id !== APPLICATION || interaction.guild_id !== GUILD || interaction.member?.user?.id !== OWNER) {
+    return Response.json(privateReply("Cette commande est réservée au propriétaire de Nocti sur Noctiloom Studio."));
+  }
+  const data = interaction.data;
+  if (interaction.type === 2 && data?.name === "nocti") return Response.json(modal());
+  if (interaction.type === 5 && data?.custom_id === "nocti:draft") return Response.json(preview(data));
+  if (interaction.type === 3 && data?.custom_id?.startsWith("nocti:publish:")) {
+    return Response.json(await publish(interaction, env.DISCORD_BOT_TOKEN, send));
+  }
+  return Response.json(privateReply("Relance /nocti pour préparer une annonce."));
+}
+
+export default { fetch: (request) => handle(request) };
