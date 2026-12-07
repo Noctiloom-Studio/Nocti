@@ -1,4 +1,5 @@
 import { createHash, createPublicKey, verify } from "node:crypto";
+import { wikiAnswer } from "../lib/wiki.js";
 
 const APPLICATION = "1578883486050427100";
 const GUILD = "1562904114516459521";
@@ -403,10 +404,16 @@ export async function handle(request, env = process.env, send = fetch) {
   let interaction;
   try { interaction = JSON.parse(raw); } catch { return new Response("Requête invalide", { status: 400 }); }
   if (interaction.type === 1) return Response.json({ type: 1 });
+  const data = interaction.data;
+  if (interaction.application_id === APPLICATION && interaction.guild_id === GUILD &&
+      interaction.type === 2 && data?.name === "nocti-wiki") {
+    const { jeu, question } = Object.fromEntries((data.options ?? []).map(({ name, value }) => [name, value]));
+    const title = Object.hasOwn(PROJECTS, jeu) ? "**" + PROJECTS[jeu][0] + "**\n" : "";
+    return Response.json(privateReply(title + wikiAnswer(jeu, question)));
+  }
   if (interaction.application_id !== APPLICATION || interaction.guild_id !== GUILD || interaction.member?.user?.id !== OWNER) {
     return Response.json(interaction.type === 4 ? emptyChannelChoices : privateReply("Cette commande est réservée au propriétaire de Nocti sur Noctiloom Studio."));
   }
-  const data = interaction.data;
   if (interaction.type === 2 && data?.name === "nocti") return Response.json(modal());
   if (interaction.type === 2 && data?.name === "nocti-changelog") {
     const options = Object.fromEntries((data.options ?? []).map(({ name, value }) => [name, value]));

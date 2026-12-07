@@ -2,6 +2,10 @@
 
 La commande /nocti ouvre un formulaire pour choisir un jeu ou une appli, la catégorie, le titre, le contenu et le salon. Elle affiche un aperçu privé avant publication. Le texte saisi accepte le Markdown Discord. L’embed utilise la couleur du projet. Les mentions ne déclenchent aucune notification.
 
+## Wiki des jeux
+
+Tous les membres du serveur peuvent lancer `/nocti-wiki` et choisir un jeu. La réponse est privée. Le bot cherche une réponse dans la FAQ publique de `lib/wiki.js`. Les questions non couvertes sont renvoyées vers le salon du jeu. Ajoute dans la FAQ uniquement des informations publiques vérifiées, sans solution ni révélation.
+
 ## Changelogs GitHub
 
 `/nocti-changelog` prépare un brouillon modifiable à partir de la branche `main` du jeu ou de l’application sélectionné dans le champ `jeu`. Les titres de commits `feat:`, `fix:` et `perf:`, ainsi que les titres français formulés comme un ajout, une correction ou une amélioration, alimentent les sections joueurs. Relis le formulaire, puis publie depuis l’aperçu privé.

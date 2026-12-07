@@ -1,11 +1,20 @@
 const token = process.env.DISCORD_BOT_TOKEN;
 const commandUrl = "https://discord.com/api/v10/applications/1578883486050427100/guilds/1562904114516459521/commands";
+const gameChoices = [{"name":"Aetherium","value":"aetherium"},{"name":"Afterglow — Beyond Midnight","value":"afterglow"},{"name":"Outer Reach Online","value":"outer"},{"name":"Dumpling Legends","value":"dumpling"},{"name":"SunRain","value":"sunrain"},{"name":"Tidelands","value":"tidelands"},{"name":"Last Signal","value":"last"},{"name":"Tavern to Crown","value":"tavern"},{"name":"Bibliothèque Noctiloom Studio","value":"library"},{"name":"Nocti","value":"nocti"}];
 const commands = [
+  {
+    name: "nocti-wiki", description: "Poser une question sur les jeux, sans spoilers", type: 1,
+    options: [
+      { name: "jeu", description: "Jeu ou bibliothèque", type: 3, required: true,
+        choices: gameChoices.filter(choice => choice.value !== "nocti") },
+      { name: "question", description: "Ta question sur le jeu", type: 3, required: true, max_length: 300 },
+    ],
+  },
   {
     name: "nocti-changelog", description: "Préparer une annonce à partir de GitHub main", type: 1,
     options: [
       { name: "jeu", description: "Jeu ou application pour lequel préparer le changelog", type: 3, required: true,
-        choices: [{"name":"Aetherium","value":"aetherium"},{"name":"Afterglow — Beyond Midnight","value":"afterglow"},{"name":"Outer Reach Online","value":"outer"},{"name":"Dumpling Legends","value":"dumpling"},{"name":"SunRain","value":"sunrain"},{"name":"Tidelands","value":"tidelands"},{"name":"Last Signal","value":"last"},{"name":"Tavern to Crown","value":"tavern"},{"name":"Bibliothèque Noctiloom Studio","value":"library"},{"name":"Nocti","value":"nocti"}] },
+        choices: gameChoices },
       { name: "salon", description: "Salon de publication et de suivi du changelog", type: 7, required: true, channel_types: [0, 5] },
       { name: "depuis", description: "Tag ou commit de départ (facultatif)", type: 3, max_length: 100 },
     ],
