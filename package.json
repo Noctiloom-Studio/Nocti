@@ -1,0 +1,11 @@
+{
+  "name": "nocti-discord",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node register.mjs"
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}
