@@ -8,6 +8,14 @@ Tous les membres du serveur peuvent lancer `/nocti-wiki` et choisir un jeu. La r
 
 Exécuter `npm test` pour vérifier les questions officielles, leurs alias et les principaux cas de recherche. Cette commande locale ne nécessite ni token Discord ni connexion réseau.
 
+## Enrichissement supervisé du wiki
+
+Lorsqu’une réponse est inconnue, le joueur peut choisir de transmettre sa question au créateur, sans pseudo ni identifiant ajoutés au message. Les demandes bloquées et les textes détectés comme contenant des coordonnées ne sont pas transmis. La détection des données personnelles reste heuristique : le joueur doit vérifier son texte. Les demandes sont envoyées uniquement en DM au propriétaire ; les doublons récents et les rafales sont limités à partir des 50 derniers messages du DM. Aucun stockage externe des questions brutes n’est ajouté.
+
+Le propriétaire peut ignorer la demande ou rédiger une question et une réponse publiques dans Discord, puis confirmer l’ajout sur **dev**. Aucun texte de joueur n’est automatiquement publié. Seul le propriétaire peut confirmer, en DM ; les réponses sont ajoutées sans écraser les précédentes, avec contrôle du SHA GitHub. La nouvelle entrée ne devient active qu’après les tests, la fusion et le déploiement habituels.
+
+Pour autoriser l’écriture, configurer `NOCTI_WIKI_GITHUB_TOKEN` comme variable sensible de l’environnement de production de Nocti dans Vercel : jeton GitHub fine-grained limité au dépôt **Nocti**, permission Contents: Read and write. Ne jamais remplacer le jeton de lecture des changelogs ni exposer ce jeton dans le dépôt. Le code cible exclusivement dev ; la protection de main côté GitHub est recommandée. Sans jeton, l’aperçu reste disponible mais aucune écriture n’est effectuée. Les messages privés du propriétaire doivent accepter les messages du bot. Les aperçus et la file de questions sont des messages Discord ; supprimer les messages concernés permet de les retirer de la file visible.
+
 ## Changelogs GitHub
 
 `/nocti-changelog` prépare un brouillon modifiable à partir de la branche `main` du jeu ou de l’application sélectionné dans le champ `jeu`. Les titres de commits `feat:`, `fix:` et `perf:`, ainsi que les titres français formulés comme un ajout, une correction ou une amélioration, alimentent les sections joueurs. Relis le formulaire, puis publie depuis l’aperçu privé.
