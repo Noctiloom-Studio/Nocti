@@ -4,7 +4,19 @@ La commande /nocti ouvre un formulaire pour choisir un jeu ou une appli, la cat�
 
 ## Wiki des jeux
 
-Tous les membres du serveur peuvent lancer `/nocti-wiki` et choisir un jeu. La réponse est privée. Le bot cherche une réponse dans la FAQ publique de `lib/wiki.js`. Les questions non couvertes sont renvoyées vers le salon du jeu. Ajoute dans la FAQ uniquement des informations publiques vérifiées, sans solution ni révélation.
+Tous les membres du serveur peuvent lancer `/nocti-wiki` et choisir Noctiloom Studio, la bibliothèque ou l’un des huit jeux. La réponse est privée, présentée dans un embed aux couleurs du projet. Les questions ambiguës, inconnues et protégées ont un titre adapté ; seules les questions inconnues admissibles proposent la transmission volontaire. Le bot recherche localement dans `data/nocti-wiki.json` (FAQ publique), avec le moteur `lib/wiki.js`. Les questions et leurs variantes sont normalisées ; les fautes simples sont tolérées et la catégorie sélectionnée est privilégiée à pertinence égale. En cas de correspondance ambiguë, Nocti demande une précision. Les questions non couvertes sont renvoyées vers le salon approprié. Le moteur ne génère pas de réponses et ne consulte pas les dépôts des jeux. Avant la recherche, un filtre distingue les demandes de révélations, les informations internes et les questions publiques. Il détecte notamment des variantes typographiques, des mots espacés et certaines tentatives de contournement. Les questions mixtes sensibles sont refusées. La réponse reste limitée à une entrée publique de la FAQ ou à un message prédéfini ; le filtre heuristique n’est pas une garantie de détection exhaustive. Ajoute dans la FAQ uniquement des informations publiques vérifiées, sans solution ni révélation.
+
+Exécuter `npm test` sous Node.js 22 pour vérifier la FAQ, la recherche, la protection, les embeds, le circuit supervisé et les interactions HTTP signées (services Discord/GitHub simulés). Cette commande ne nécessite ni token Discord ni connexion réseau. Les essais en conditions réelles et la configuration du jeton restent obligatoires avant activation.
+
+## Enrichissement supervisé du wiki
+
+Lorsqu’une réponse est inconnue, le joueur peut choisir de transmettre sa question au créateur, sans pseudo ni identifiant ajoutés au message. Les demandes bloquées et les textes détectés comme contenant des coordonnées ne sont pas transmis. La détection des données personnelles reste heuristique : le joueur doit vérifier son texte. Les demandes sont envoyées uniquement en DM au propriétaire ; les doublons récents et les rafales sont limités à partir des 50 derniers messages du DM. Aucun stockage externe des questions brutes n’est ajouté.
+
+Le propriétaire peut ignorer la demande ou rédiger une question et une réponse publiques dans Discord, puis confirmer l’ajout sur **dev**. Aucun texte de joueur n’est automatiquement publié. Seul le propriétaire peut confirmer, en DM ; les réponses sont ajoutées sans écraser les précédentes, avec contrôle du SHA GitHub. La nouvelle entrée ne devient active qu’après les tests, la fusion et le déploiement habituels.
+
+Pour autoriser l’écriture, configurer `NOCTI_WIKI_GITHUB_TOKEN` comme variable sensible de l’environnement de production de Nocti dans Vercel : jeton GitHub fine-grained limité au dépôt **Nocti**, permission Contents: Read and write. Ne jamais remplacer le jeton de lecture des changelogs ni exposer ce jeton dans le dépôt. Le code cible exclusivement dev ; la protection de main côté GitHub est recommandée. Sans jeton, l’aperçu reste disponible mais aucune écriture n’est effectuée. Les messages privés du propriétaire doivent accepter les messages du bot. Les aperçus et la file de questions sont des messages Discord ; supprimer les messages concernés permet de les retirer de la file visible.
+
+Avant le déploiement final du wiki, vérifier impérativement que le jeton dédié est présent dans Vercel, puis tester la transmission, la validation sur dev et les permissions du jeton. Ne pas déployer sur main tant que les tests n’ont pas été validés.
 
 ## Changelogs GitHub
 
