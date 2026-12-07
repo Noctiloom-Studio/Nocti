@@ -2,6 +2,12 @@
 
 La commande /nocti ouvre un formulaire pour choisir un jeu ou une appli, la catégorie, le titre, le contenu et le salon. Elle affiche un aperçu privé avant publication. Le texte saisi accepte le Markdown Discord. L’embed utilise la couleur du projet. Les mentions ne déclenchent aucune notification.
 
+## Changelogs GitHub
+
+`/nocti-changelog` prépare un brouillon modifiable à partir de la branche `main` du projet sélectionné. Les titres de commits `feat:`, `fix:` et `perf:`, ainsi que les titres français formulés comme un ajout, une correction ou une amélioration, alimentent les sections joueurs. Relis le formulaire, puis publie depuis l’aperçu privé.
+
+Le point de départ est le dernier changelog de ce projet publié par Nocti parmi les 100 derniers messages du salon sélectionné. Pour le premier changelog, Nocti utilise la dernière release GitHub, ou tu peux indiquer explicitement le tag ou SHA déjà annoncé dans `depuis`. Le bot doit pouvoir lire l’historique du salon. Utilise toujours le même salon pour retrouver automatiquement le dernier commit annoncé. Les dépôts publics fonctionnent sans configuration supplémentaire. Un token GitHub en lecture seule peut être configuré via `NOCTI_GITHUB_TOKEN` sur Vercel pour les dépôts privés ou les limites d’API.
+
 ## Copier des permissions
 
 Utilise `/nocti-permissions` et cherche le nom de la source et de la destination dans les deux champs. Les suggestions indiquent s’il s’agit d’un salon ou d’une catégorie. L’aperçu privé indique le nombre de règles copiées et le nombre de règles propres à la destination qui seront retirées. La confirmation remplace les permissions spécifiques des rôles et membres sur la destination. Les permissions générales du serveur ne sont pas modifiées. Les salons synchronisés avec une catégorie de destination suivent ses modifications.

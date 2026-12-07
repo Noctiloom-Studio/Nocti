@@ -14,7 +14,20 @@ const PROJECTS = {
   library: ["Bibliothèque Noctiloom Studio", 0x83dfd5, "https://noctiloom-studio.github.io/"],
   studio: ["Noctiloom Studio", 0x83dfd5],
   nocti: ["Nocti", 0x83dfd5],
+  tavern: ["Tavern to Crown", 0xc89252, "https://noctiloom-studio.github.io/Tavern-to-Crown/"],
   other: ["Autre projet", 0x83dfd5],
+};
+const RELEASE_REPOS = {
+  "aetherium": "Aetherium",
+  "afterglow": "Afterglow",
+  "outer": "Outer-Reach",
+  "dumpling": "Dumpling-Legends",
+  "sunrain": "SunRain",
+  "tidelands": "Tidelands",
+  "last": "Last-Signal",
+  "tavern": "Tavern-to-Crown",
+  "library": "Noctiloom-Studio.github.io",
+  "nocti": "Nocti"
 };
 const TYPES = {
   update: "Mise à jour", info: "Infos", project: "Projet", fix: "Corrections",
@@ -74,13 +87,13 @@ function formatAnnouncement(body) {
   return { ...(description ? { description } : {}), fields };
 }
 
-function preview(data) {
+function preview(data, changelog = null) {
   const fields = Object.fromEntries(data.components.map(({ component }) => [component.custom_id, component]));
-  const projectKey = fields.project?.values?.[0];
-  const typeKey = fields.category?.values?.[0];
+  const projectKey = changelog?.projectKey ?? fields.project?.values?.[0];
+  const typeKey = changelog ? 'update' : fields.category?.values?.[0];
   const project = Object.hasOwn(PROJECTS, projectKey) && PROJECTS[projectKey];
   const category = Object.hasOwn(TYPES, typeKey) && TYPES[typeKey];
-  const channel = fields.channel?.values?.[0];
+  const channel = changelog?.channel ?? fields.channel?.values?.[0];
   const title = fields.headline?.value?.trim();
   const description = fields.body?.value?.trim();
   if (!project || !category || !/^\d{17,20}$/.test(channel) || !title || !description || title.length > 120 || description.length > 3900) {
@@ -92,14 +105,15 @@ function preview(data) {
     embeds: [{
       author: { name: name + " · " + category, icon_url: "https://avatars.githubusercontent.com/u/362256846?v=4" },
       title, color, ...formatAnnouncement(description), timestamp: new Date().toISOString(),
+      ...(changelog ? { url: releaseCommitUrl(projectKey, changelog.sha) } : {}),
     }],
     allowed_mentions: NO_MENTIONS,
-    components: [row({ type: 2, style: 3, label: "Publier dans le salon", custom_id: "nocti:publish:" + channel + ":" + projectKey }, ...playLink(url, name))],
+    components: [row({ type: 2, style: 3, label: "Publier dans le salon", custom_id: "nocti:publish:" + channel + ":" + projectKey + (changelog ? ":" + changelog.sha : "") }, ...playLink(url, name))],
   } };
 }
 
 async function publish(interaction, token, send) {
-  const [, , channel, projectKey] = interaction.data.custom_id.split(":");
+  const [, , channel, projectKey, sha] = interaction.data.custom_id.split(":");
   const project = Object.hasOwn(PROJECTS, projectKey) && PROJECTS[projectKey];
   const source = interaction.message;
   const embed = source?.embeds?.[0];
@@ -110,12 +124,20 @@ async function publish(interaction, token, send) {
   const [name, , url] = project;
   const links = playLink(url, name);
   try {
+    const signal = AbortSignal.timeout(2200);
+    if (sha) {
+      if (!commitSha.test(sha) || embed.url !== releaseCommitUrl(projectKey, sha)) return privateReply("Cet aperçu de changelog est invalide.");
+      const checkpoint = await readCheckpoint(channel, projectKey, token, send, signal);
+      if (checkpoint && (checkpoint.sha === sha || BigInt(checkpoint.messageId) > BigInt(source.id))) {
+        return privateReply("Une annonce plus récente existe déjà dans ce salon. Relance /nocti-changelog.");
+      }
+    }
     const response = await send("https://discord.com/api/v10/channels/" + channel + "/messages", {
       method: "POST",
       headers: { authorization: "Bot " + token, "content-type": "application/json" },
       body: JSON.stringify({
         embeds: [{
-          title: embed.title, description: embed.description, color: embed.color,
+          title: embed.title, description: embed.description, color: embed.color, url: embed.url,
           author: embed.author && { name: embed.author.name, icon_url: embed.author.icon_url },
           fields: embed.fields?.map(({ name, value, inline }) => ({ name, value, inline })),
           footer: embed.footer && { text: embed.footer.text },
@@ -124,7 +146,7 @@ async function publish(interaction, token, send) {
         components: links.length ? [row(...links)] : [], allowed_mentions: NO_MENTIONS,
         nonce: source.id, enforce_nonce: true,
       }),
-      signal: AbortSignal.timeout(1900),
+      signal,
     });
     if (response.status === 403 || response.status === 404) {
       return privateReply("Vérifie que Nocti peut voir ce salon, envoyer des messages et intégrer des liens.");
@@ -269,6 +291,100 @@ async function copyPermissions(ids, confirmation, token, send) {
   }
 }
 
+const commitSha = /^[a-f0-9]{40}$/i;
+const githubRef = /^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,99}$/;
+
+function releaseCommitUrl(projectKey, sha) {
+  return "https://github.com/Noctiloom-Studio/" + RELEASE_REPOS[projectKey] + "/commit/" + sha;
+}
+
+async function readCheckpoint(channel, projectKey, token, send, signal) {
+  const response = await send("https://discord.com/api/v10/channels/" + channel + "/messages?limit=100", {
+    headers: { authorization: "Bot " + token }, signal,
+  });
+  if (!response.ok) throw Error("Nocti doit pouvoir voir ce salon et lire son historique.");
+  const messages = await response.json();
+  const prefix = releaseCommitUrl(projectKey, "");
+  for (const message of messages) {
+    if (message.author?.id !== APPLICATION || !snowflake.test(message.id)) continue;
+    const url = message.embeds?.[0]?.url;
+    const sha = url?.startsWith(prefix) ? url.slice(prefix.length) : "";
+    if (commitSha.test(sha)) return { sha, messageId: message.id };
+  }
+  return null;
+}
+
+function draftFromCommits(commits) {
+  const sections = { "Nouveautés": [], "Améliorations": [], "Corrections": [] };
+  const skipped = /spoiler|secret|signature|solution|debug|workflow|readme|refactor|refonte interne|^merge\b|\[interne\]/i;
+  for (const { commit } of commits) {
+    const subject = commit.message.split("\n")[0].trim();
+    if (skipped.test(subject)) continue;
+    const match = /^(feat|fix|perf)(?:\([^)]*\))?!?:\s*(.+)$/i.exec(subject);
+    const kind = match?.[1].toLowerCase() ??
+      (/^(ajoute|ajout|introduit)\b/i.test(subject) ? "feat" :
+       /^(corrige|correction|répare)\b/i.test(subject) ? "fix" :
+       /^(améliore|optimise|rééquilibre|affine)\b/i.test(subject) ? "perf" : null);
+    if (!kind) continue;
+    const section = ({ feat: "Nouveautés", fix: "Corrections", perf: "Améliorations" })[kind];
+    const raw = (match?.[2] ?? subject).replace(/[@<>]/g, "").trim().slice(0, 130);
+    const line = raw ? raw[0].toLocaleUpperCase("fr") + raw.slice(1) : "";
+    if (line && !sections[section].includes(line) && sections[section].length < 7) {
+      sections[section].push(line);
+    }
+  }
+  return Object.entries(sections).filter(([, lines]) => lines.length).map(([section, lines]) =>
+    "## " + section + "\n" + lines.map(line => "- " + line).join("\n")).join("\n\n");
+}
+
+async function changelogDraft(options, env, send) {
+  const { projet: projectKey, salon: channel, depuis: manual } = options;
+  if (!Object.hasOwn(RELEASE_REPOS, projectKey) || !snowflake.test(channel)) {
+    return privateReply("Choisis un projet et un salon de publication.");
+  }
+  if (manual !== undefined && (!githubRef.test(manual) || manual.includes("..") || manual === "main")) {
+    return privateReply("Indique un tag ou un SHA GitHub valide dans depuis.");
+  }
+  if (!env.DISCORD_BOT_TOKEN) return privateReply("Nocti est en attente de configuration.");
+  const signal = AbortSignal.timeout(2350);
+  const api = "https://api.github.com/repos/Noctiloom-Studio/" + RELEASE_REPOS[projectKey];
+  const headers = { accept: "application/vnd.github+json", "user-agent": "Nocti-Noctiloom-Studio" };
+  if (env.NOCTI_GITHUB_TOKEN) headers.authorization = "Bearer " + env.NOCTI_GITHUB_TOKEN;
+  const github = path => send(api + path, { headers, signal });
+  try {
+    const [main, checkpoint, release] = await Promise.all([
+      github("/commits/main"),
+      manual ? null : readCheckpoint(channel, projectKey, env.DISCORD_BOT_TOKEN, send, signal),
+      manual ? null : github("/releases/latest"),
+    ]);
+    if (!main.ok) return privateReply("Impossible de lire la branche main sur GitHub (HTTP " + main.status + ").");
+    const sha = (await main.json()).sha;
+    if (!commitSha.test(sha)) return privateReply("GitHub n’a pas donné de commit main valide.");
+    const base = manual ?? checkpoint?.sha ?? (release?.ok ? (await release.json()).tag_name : null);
+    if (!base) return privateReply("Aucun changelog retrouvé dans les 100 derniers messages de ce salon. Indique un tag ou le SHA du dernier commit annoncé dans depuis.");
+    const comparison = await github("/compare/" + encodeURIComponent(base) + "..." + sha + "?per_page=100");
+    if (!comparison.ok) return privateReply("GitHub a refusé la comparaison (HTTP " + comparison.status + "). Vérifie la référence depuis.");
+    const { status, total_commits, commits } = await comparison.json();
+    if (status === "identical") return privateReply("Main ne contient aucun changement depuis ce point de départ.");
+    if (status !== "ahead") return privateReply("Le point de départ doit appartenir à l’historique de main.");
+    if (!Array.isArray(commits) || total_commits > commits.length) return privateReply("Il y a plus de 100 commits à relire. Choisis une référence plus récente dans depuis.");
+    const draft = draftFromCommits(commits);
+    return { type: 9, data: {
+      title: "Relire le changelog",
+      custom_id: ["nocti", "changelog", channel, projectKey, sha].join(":"),
+      components: [
+        label("Titre", { type: 4, custom_id: "headline", style: 1, max_length: 120, value: PROJECTS[projectKey][0] + " — Mise à jour" }),
+        { ...label("Texte à vérifier avant publication", { type: 4, custom_id: "body", style: 2, max_length: 3900,
+            ...(draft ? { value: draft } : { placeholder: "Aucun titre exploitable automatiquement. Rédige ton annonce ici." }) }),
+          description: total_commits + " commit(s) sur main. Reformule les détails techniques et retire les spoilers." },
+      ],
+    } };
+  } catch (error) {
+    return privateReply(error.message === "Nocti doit pouvoir voir ce salon et lire son historique." ? error.message :
+      "GitHub ou Discord n’a pas répondu à temps. Réessaie ou indique une référence depuis.");
+  }
+}
+
 export async function handle(request, env = process.env, send = fetch) {
   if (request.method !== "POST") return new Response("Nocti · Discord", { status: 405 });
   const timestamp = request.headers.get("x-signature-timestamp") ?? "";
@@ -291,6 +407,15 @@ export async function handle(request, env = process.env, send = fetch) {
   }
   const data = interaction.data;
   if (interaction.type === 2 && data?.name === "nocti") return Response.json(modal());
+  if (interaction.type === 2 && data?.name === "nocti-changelog") {
+    const options = Object.fromEntries((data.options ?? []).map(({ name, value }) => [name, value]));
+    return Response.json(await changelogDraft(options, env, send));
+  }
+  if (interaction.type === 5 && data?.custom_id?.startsWith("nocti:changelog:")) {
+    const [, , channel, projectKey, sha] = data.custom_id.split(":");
+    if (!commitSha.test(sha) || !Object.hasOwn(RELEASE_REPOS, projectKey)) return Response.json(privateReply("Brouillon invalide."));
+    return Response.json(preview(data, { channel, projectKey, sha }));
+  }
   if (interaction.type === 4 && data?.name === "nocti-permissions") {
     return Response.json(await permissionChannelChoices(data.options, env.DISCORD_BOT_TOKEN, send));
   }
