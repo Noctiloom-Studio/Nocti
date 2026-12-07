@@ -6,7 +6,6 @@ const env={DISCORD_BOT_TOKEN:"fake"};
 const unknown="Est-ce possible de personnaliser la couleur de mon vaisseau ?";
 const item=()=>eligible("outer",unknown);
 const makeDb=()=>({schema_version:1,sections:{general:{entries:[]},outer:{entries:[]}}});
-const interactions=[];
 const notCalled=()=>{throw Error("Network should not be called");};
 test("une question inconnue propose une remontée volontaire",()=>{const r=wikiPlayerReply("outer",unknown,env);assert.equal(r.data.flags,64);assert.ok(r.data.components);assert.ok(item());});
 test("pas de remontée pour une réponse connue",()=>assert.equal(wikiPlayerReply("outer","concept",env).data.components,undefined));
@@ -28,3 +27,30 @@ test("transmission privée sans identifiant du joueur dans le message",async()=>
 });
 test("aperçu d'un autre joueur refusé",async()=>{const offer=wikiPlayerReply("outer",unknown,env).data;const r=await wikiReviewInteraction({type:3,application_id:cfg.app,guild_id:cfg.guild,member:{user:{id:"444"}},data:{custom_id:offer.components[0].components[0].custom_id},message:{author:{id:cfg.app},interaction_metadata:{user:{id:"555"}},embeds:offer.embeds}},env,notCalled,cfg);assert.match(r.data.content,/appartient pas/);});
 test("soumission du formulaire ne fait aucune écriture",async()=>{const r=await wikiReviewInteraction({type:5,application_id:cfg.app,user:{id:cfg.owner},data:{custom_id:"nocti:wiki:submit:outer",components:[{component:{custom_id:"question",value:unknown}},{component:{custom_id:"answer",value:"Cette possibilité n’est pas confirmée."}}]}},env,notCalled,cfg);assert.equal(r.data.components[0].components[0].custom_id,"nocti:wiki:approve");});
+
+const preview = async()=> {
+ const r=await wikiReviewInteraction({type:5,application_id:cfg.app,user:{id:cfg.owner},data:{custom_id:"nocti:wiki:submit:outer",components:[{component:{custom_id:"question",value:unknown}},{component:{custom_id:"answer",value:"Cette possibilité n’est pas confirmée."}}]}},env,notCalled,cfg);
+ return {type:3,application_id:cfg.app,user:{id:cfg.owner},data:{custom_id:"nocti:wiki:approve"},message:{author:{id:cfg.app},embeds:r.data.embeds}};
+};
+test("aucune écriture sans jeton dédié",async()=>{const r=await wikiReviewInteraction(await preview(),env,notCalled,cfg);assert.match(r.data.content,/NOCTI_WIKI_GITHUB_TOKEN/);});
+test("confirmation du propriétaire écrit uniquement sur dev",async()=>{
+ const i=await preview(),calls=[],database=makeDb(),sha="a".repeat(40);
+ const send=async(url,opt)=>{calls.push([url,opt]);return {ok:true,json:async()=>calls.length===1?{encoding:"base64",sha,content:Buffer.from(JSON.stringify(database)).toString("base64")}:{commit:{sha:"b".repeat(40)}}};};
+ const r=await wikiReviewInteraction(i,{...env,NOCTI_WIKI_GITHUB_TOKEN:"fake-write"},send,cfg);
+ assert.equal(r.type,7);assert.equal(calls.length,2);assert.ok(calls[0][0].endsWith("?ref=dev"));
+ const body=JSON.parse(calls[1][1].body);assert.equal(body.branch,"dev");assert.equal(body.sha,sha);
+ const saved=JSON.parse(Buffer.from(body.content,"base64").toString("utf8"));assert.equal(saved.sections.outer.entries.length,1);assert.equal(saved.sections.outer.entries[0].question,unknown);assert.equal(saved.sections.outer.entries[0].answer,"Cette possibilité n’est pas confirmée.");
+});
+test("un aperçu modifié ne peut pas être validé",async()=>{const i=await preview();i.message.embeds[0].description="Texte modifié";const r=await wikiReviewInteraction(i,env,notCalled,cfg);assert.match(r.data.content,/invalide/);});
+test("annuler la réponse n'effectue aucune écriture",async()=>{const i=await preview();i.data.custom_id="nocti:wiki:discard";const r=await wikiReviewInteraction(i,env,notCalled,cfg);assert.equal(r.type,7);assert.match(r.data.content,/abandonné/);});
+test("une tentative d'envoi dupliquée ne crée pas de nouveau message",async()=>{
+ const offer=wikiPlayerReply("outer",unknown,env).data,player="444444444444444444",calls=[];
+ const i={type:3,application_id:cfg.app,guild_id:cfg.guild,member:{user:{id:player}},data:{custom_id:offer.components[0].components[0].custom_id},message:{author:{id:cfg.app},interaction_metadata:{user:{id:player}},embeds:offer.embeds}};
+ const send=async(url,opt)=>{calls.push([url,opt]);return {ok:true,json:async()=>calls.length===1?{id:"555555555555555555",type:1,recipients:[{id:cfg.owner}]}:[{author:{id:cfg.app},embeds:[{footer:{text:"nocti-wiki-report:outer:"+item().hash}}]}]};};
+ const r=await wikiReviewInteraction(i,env,send,cfg);assert.match(r.data.content,/déjà été transmise/);assert.equal(calls.length,2);
+});
+test("une erreur Discord ne confirme pas la transmission",async()=>{
+ const offer=wikiPlayerReply("outer",unknown,env).data,player="444444444444444444";
+ const i={type:3,application_id:cfg.app,guild_id:cfg.guild,member:{user:{id:player}},data:{custom_id:offer.components[0].components[0].custom_id},message:{author:{id:cfg.app},interaction_metadata:{user:{id:player}},embeds:offer.embeds}};
+ const r=await wikiReviewInteraction(i,env,async()=>({ok:false}),cfg);assert.match(r.data.content,/ne peut pas ouvrir/);
+});
