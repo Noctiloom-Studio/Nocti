@@ -128,7 +128,7 @@ async function publish(interaction, token, send) {
     const signal = AbortSignal.timeout(2200);
     if (sha) {
       if (!commitSha.test(sha) || embed.url !== releaseCommitUrl(projectKey, sha)) return privateReply("Cet aperçu de changelog est invalide.");
-      const checkpoint = await readCheckpoint(channel, projectKey, token, send, signal);
+      const { checkpoint } = await readChangelogHistory(channel, projectKey, token, send, signal);
       if (checkpoint && (checkpoint.sha === sha || BigInt(checkpoint.messageId) > BigInt(source.id))) {
         return privateReply("Une annonce plus récente existe déjà dans ce salon. Relance /nocti-changelog.");
       }
@@ -299,40 +299,73 @@ function releaseCommitUrl(projectKey, sha) {
   return "https://github.com/Noctiloom-Studio/" + RELEASE_REPOS[projectKey] + "/commit/" + sha;
 }
 
-async function readCheckpoint(channel, projectKey, token, send, signal) {
+async function readChangelogHistory(channel, projectKey, token, send, signal) {
   const response = await send("https://discord.com/api/v10/channels/" + channel + "/messages?limit=100", {
     headers: { authorization: "Bot " + token }, signal,
   });
   if (!response.ok) throw Error("Nocti doit pouvoir voir ce salon et lire son historique.");
   const messages = await response.json();
   const prefix = releaseCommitUrl(projectKey, "");
+  const project = PROJECTS[projectKey][0];
+  const points = [];
+  let checkpoint = null;
+  let previousAnnouncement = null;
   for (const message of messages) {
     if (message.author?.id !== APPLICATION || !snowflake.test(message.id)) continue;
-    const url = message.embeds?.[0]?.url;
-    const sha = url?.startsWith(prefix) ? url.slice(prefix.length) : "";
-    if (commitSha.test(sha)) return { sha, messageId: message.id };
+    const embed = message.embeds?.[0];
+    const sha = embed?.url?.startsWith(prefix) ? embed.url.slice(prefix.length) : "";
+    const marked = commitSha.test(sha);
+    if (marked) checkpoint ??= { sha, messageId: message.id };
+    if (!marked && !["Mise à jour", "Sortie"].some(type => embed?.author?.name === project + " · " + type)) continue;
+    const sentAt = Date.parse(message.timestamp);
+    if (Number.isFinite(sentAt)) previousAnnouncement ??= sentAt;
+    for (const text of [embed.description, ...(embed.fields ?? []).map(field => field.value)]) {
+      points.push(...(text ?? "").split("\n").map(line => line.replace(/^\s*[-*•]\s*/, "").trim()).filter(Boolean));
+    }
   }
-  return null;
+  return { checkpoint, previousAnnouncement, points };
 }
 
-function draftFromCommits(commits) {
+function changelogWords(line) {
+  const ignored = new Set(["ajout", "ajoute", "corrige", "correction", "ameliore", "amelioration", "mise", "jour",
+    "les", "des", "dans", "une", "pour", "sur", "par", "avec", "est", "plus", "jeu"]);
+  return new Set((line.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().match(/[a-z0-9]{3,}/g) ?? [])
+    .filter(word => !ignored.has(word)));
+}
+
+function draftFromCommits(commits, previousPoints) {
   const sections = { "Nouveautés": [], "Améliorations": [], "Corrections": [] };
-  const skipped = /spoiler|secret|signature|solution|debug|workflow|readme|refactor|refonte interne|^merge\b|\[interne\]/i;
+  const skipped = /spoiler|secret|signature|solution|debug|workflow|readme|refactor|refonte interne|^merge\b|\[interne\]|\b(ci|chore|tests?|prototype|lint)\b/i;
+  const seen = previousPoints.map(changelogWords).filter(words => words.size > 0);
   for (const { commit } of commits) {
     const subject = commit.message.split("\n")[0].trim();
     if (skipped.test(subject)) continue;
     const match = /^(feat|fix|perf)(?:\([^)]*\))?!?:\s*(.+)$/i.exec(subject);
     const kind = match?.[1].toLowerCase() ??
-      (/^(ajoute|ajout|introduit)\b/i.test(subject) ? "feat" :
+      (/^(ajoute|ajout|introduit|nouveaute|nouveauté)\b/i.test(subject) ? "feat" :
        /^(corrige|correction|répare)\b/i.test(subject) ? "fix" :
-       /^(améliore|optimise|rééquilibre|affine)\b/i.test(subject) ? "perf" : null);
+       /^(améliore|optimise|rééquilibre|affine|chargement)\b/i.test(subject) ? "perf" : null);
     if (!kind) continue;
     const section = ({ feat: "Nouveautés", fix: "Corrections", perf: "Améliorations" })[kind];
-    const raw = (match?.[2] ?? subject).replace(/[@<>]/g, "").trim().slice(0, 130);
-    const line = raw ? raw[0].toLocaleUpperCase("fr") + raw.slice(1) : "";
-    if (line && !sections[section].includes(line) && sections[section].length < 7) {
-      sections[section].push(line);
-    }
+    if (sections[section].length >= 5) continue;
+    const raw = (match?.[2] ?? subject)
+      .replace(/[@<>]/g, "")
+      .replace(/\s+\(#\d+\)$/, "")
+      .replace(/^(?:ajoute|introduit)\s+/i, "Ajout ")
+      .replace(/^corrige\s+/i, "Correction de ")
+      .replace(/^améliore\s+/i, "Amélioration de ")
+      .replace(/\s+/g, " ").trim().slice(0, 170);
+    if (!raw) continue;
+    const words = changelogWords(raw);
+    if (!words.size) continue;
+    const repeated = seen.some(previous => {
+      const common = [...words].filter(word => previous.has(word)).length;
+      return common === words.size && common === previous.size ||
+        common >= 4 && common / (words.size + previous.size - common) >= 0.8;
+    });
+    if (repeated) continue;
+    seen.push(words);
+    sections[section].push(raw[0].toLocaleUpperCase("fr") + raw.slice(1));
   }
   return Object.entries(sections).filter(([, lines]) => lines.length).map(([section, lines]) =>
     "## " + section + "\n" + lines.map(line => "- " + line).join("\n")).join("\n\n");
@@ -342,48 +375,68 @@ async function changelogDraft(options, env, send) {
   const { salon: channel, depuis: manual } = options;
   const projectKey = options.jeu ?? options.projet;
   if (!Object.hasOwn(RELEASE_REPOS, projectKey) || !snowflake.test(channel)) {
-    return privateReply("Choisis un projet et un salon de publication.");
+    return privateReply("Choisis un jeu et un salon de publication.");
   }
   if (manual !== undefined && (!githubRef.test(manual) || manual.includes("..") || manual === "main")) {
     return privateReply("Indique un tag ou un SHA GitHub valide dans depuis.");
   }
   if (!env.DISCORD_BOT_TOKEN) return privateReply("Nocti est en attente de configuration.");
-  const signal = AbortSignal.timeout(2350);
+  const signal = AbortSignal.timeout(2400);
   const api = "https://api.github.com/repos/Noctiloom-Studio/" + RELEASE_REPOS[projectKey];
   const headers = { accept: "application/vnd.github+json", "user-agent": "Nocti-Noctiloom-Studio" };
   if (env.NOCTI_GITHUB_TOKEN) headers.authorization = "Bearer " + env.NOCTI_GITHUB_TOKEN;
   const github = path => send(api + path, { headers, signal });
   try {
-    const [main, checkpoint, release] = await Promise.all([
-      github("/commits/main"),
-      manual ? null : readCheckpoint(channel, projectKey, env.DISCORD_BOT_TOKEN, send, signal),
+    const [main, history, release] = await Promise.all([
+      github("/commits?sha=main&per_page=20"),
+      readChangelogHistory(channel, projectKey, env.DISCORD_BOT_TOKEN, send, signal),
       manual ? null : github("/releases/latest"),
     ]);
     if (!main.ok) return privateReply("Impossible de lire la branche main sur GitHub (HTTP " + main.status + ").");
-    const sha = (await main.json()).sha;
+    const recent = await main.json();
+    const sha = recent[0]?.sha;
     if (!commitSha.test(sha)) return privateReply("GitHub n’a pas donné de commit main valide.");
-    const base = manual ?? checkpoint?.sha ?? (release?.ok ? (await release.json()).tag_name : null);
-    if (!base) return privateReply("Aucun changelog retrouvé dans les 100 derniers messages de ce salon. Indique un tag ou le SHA du dernier commit annoncé dans depuis.");
-    const comparison = await github("/compare/" + encodeURIComponent(base) + "..." + sha + "?per_page=100");
-    if (!comparison.ok) return privateReply("GitHub a refusé la comparaison (HTTP " + comparison.status + "). Vérifie la référence depuis.");
-    const { status, total_commits, commits } = await comparison.json();
-    if (status === "identical") return privateReply("Main ne contient aucun changement depuis ce point de départ.");
-    if (status !== "ahead") return privateReply("Le point de départ doit appartenir à l’historique de main.");
-    if (!Array.isArray(commits) || total_commits > commits.length) return privateReply("Il y a plus de 100 commits à relire. Choisis une référence plus récente dans depuis.");
-    const draft = draftFromCommits(commits);
+    const checkpoint = history.checkpoint;
+    const releaseTag = release?.ok && !checkpoint && !history.previousAnnouncement ? (await release.json()).tag_name : null;
+    const base = manual ?? checkpoint?.sha ?? releaseTag;
+    let commits;
+    let basis;
+    if (base) {
+      if (base === sha) return privateReply("Tout ce qui est sur main figure déjà dans le dernier changelog de ce salon.");
+      const comparison = await github("/compare/" + encodeURIComponent(base) + "..." + sha + "?per_page=100");
+      if (!comparison.ok) return privateReply("GitHub a refusé la comparaison (HTTP " + comparison.status + "). Vérifie le point de départ.");
+      const result = await comparison.json();
+      if (result.status === "identical" && !manual && !checkpoint) {
+        commits = recent;
+        basis = "Premier brouillon · release actuelle et commits récents";
+      } else {
+        if (result.status === "identical") return privateReply("Main ne contient aucun changement depuis ce point de départ.");
+        if (result.status !== "ahead") return privateReply("Le point de départ doit appartenir à l’historique de main.");
+        if (!Array.isArray(result.commits)) return privateReply("GitHub n’a pas fourni de liste de changements exploitable.");
+        if (result.total_commits > result.commits.length) {
+          return privateReply("Il y a plus de 100 commits à relire. Indique une référence plus récente dans depuis pour couvrir la période voulue.");
+        }
+        commits = result.commits.slice().reverse();
+        basis = manual ? "Depuis la référence choisie" : checkpoint ? "Depuis le dernier changelog publié" : "Depuis la dernière release GitHub";
+      }
+    } else {
+      commits = history.previousAnnouncement ? recent.filter(item => Date.parse(item.commit.committer?.date) > history.previousAnnouncement) : recent;
+      basis = history.previousAnnouncement ? "Depuis la dernière annonce retrouvée · fenêtre de 20 commits" : "Premier brouillon · 20 derniers commits au maximum";
+    }
+    const draft = draftFromCommits(commits, history.points);
+    if (!draft) return privateReply("Je n’ai trouvé aucun changement à proposer pour les joueurs sur cette période. Rien n’a été publié.");
     return { type: 9, data: {
       title: "Relire le changelog",
       custom_id: ["nocti", "changelog", channel, projectKey, sha].join(":"),
       components: [
         label("Titre", { type: 4, custom_id: "headline", style: 1, max_length: 120, value: PROJECTS[projectKey][0] + " — Mise à jour" }),
-        { ...label("Texte à vérifier avant publication", { type: 4, custom_id: "body", style: 2, max_length: 3900,
-            ...(draft ? { value: draft } : { placeholder: "Aucun titre exploitable automatiquement. Rédige ton annonce ici." }) }),
-          description: total_commits + " commit(s) sur main. Reformule les détails techniques et retire les spoilers." },
+        { ...label("Texte à vérifier avant publication", { type: 4, custom_id: "body", style: 2, max_length: 3900, value: draft }),
+          description: basis },
       ],
     } };
   } catch (error) {
     return privateReply(error.message === "Nocti doit pouvoir voir ce salon et lire son historique." ? error.message :
-      "GitHub ou Discord n’a pas répondu à temps. Réessaie ou indique une référence depuis.");
+      "GitHub ou Discord n’a pas répondu à temps. Réessaie dans un instant.");
   }
 }
 
