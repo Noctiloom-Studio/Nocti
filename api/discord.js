@@ -166,8 +166,15 @@ async function copyPermissions(ids, confirmation, token, send) {
 
   try {
     const responses = await Promise.all(ids.map(id => send(path(id), { headers, signal })));
-    if (responses.some(response => !response.ok)) {
-      return privateReply("Nocti doit pouvoir voir la source et la destination. Vérifie ses accès aux deux salons.");
+    const unreadable = responses.findIndex(response => !response.ok);
+    if (unreadable !== -1) {
+      const response = responses[unreadable];
+      const side = unreadable === 0 ? "source" : "destination";
+      const channel = "<#" + ids[unreadable] + ">";
+      if ([403, 404].includes(response.status)) {
+        return privateReply("Nocti ne peut pas ouvrir la " + side + " " + channel + ". Dans ses permissions, autorise explicitement Voir le salon pour Nocti.");
+      }
+      return privateReply("Discord n’a pas pu lire la " + side + " " + channel + " (HTTP " + response.status + ").");
     }
     const [source, destination] = await Promise.all(responses.map(response => response.json()));
     if ([source, destination].some((channel, index) => channel.id !== ids[index] || channel.guild_id !== GUILD ||
@@ -208,10 +215,15 @@ async function copyPermissions(ids, confirmation, token, send) {
       headers: { ...headers, "X-Audit-Log-Reason": "Nocti - copie des permissions depuis " + sourceId },
       body: JSON.stringify({ permission_overwrites: from }),
     });
-    if (response.status === 403) {
-      return privateReply("Discord a refusé la copie. Vérifie les droits de gestion des salons et des permissions de Nocti sur la destination.");
+    if (!response.ok) {
+      const error = await response.json().catch(() => null);
+      const code = Number.isInteger(error?.code) ? " · code Discord " + error.code : "";
+      if (response.status === 403) {
+        return privateReply("Discord refuse l’écriture sur <#" + destinationId + ">" + code +
+          ". Dans les permissions de cette destination, autorise explicitement Gérer le salon et Gérer les permissions pour Nocti.");
+      }
+      return privateReply("Discord a refusé la copie vers <#" + destinationId + "> (HTTP " + response.status + code + ").");
     }
-    if (!response.ok) return privateReply("Discord a refusé le remplacement des permissions (HTTP " + response.status + ").");
     return { type: 7, data: {
       content: "Permissions de <#" + sourceId + "> copiées vers <#" + destinationId + ">.",
       components: [], allowed_mentions: NO_MENTIONS,
