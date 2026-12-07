@@ -32,7 +32,7 @@ function modal() {
     label("Jeu ou appli", select("project", Object.entries(PROJECTS).map(([value, [label]]) => ({ value, label })))),
     label("Type de message", select("category", Object.entries(TYPES).map(([value, label]) => ({ value, label })))),
     label("Titre", { type: 4, custom_id: "headline", style: 1, required: true, max_length: 120 }),
-    label("Contenu", { type: 4, custom_id: "body", style: 2, required: true, max_length: 3900, placeholder: "Écris ton message ou colle tes notes. Le Markdown Discord est accepté." }),
+    label("Contenu", { type: 4, custom_id: "body", style: 2, required: true, max_length: 3900, placeholder: "Ajoute une intro, puis des sections avec ## Nouveautés ou ## Corrections." }),
     label("Salon de publication", { type: 8, custom_id: "channel", channel_types: [0, 5], required: true }),
   ] } };
 }
@@ -40,6 +40,38 @@ function modal() {
 function playLink(url, name) {
   if (!url) return [];
   return [{ type: 2, style: 5, label: name === "Aetherium" ? "Jouer à Aetherium" : "Ouvrir la bibliothèque", url }];
+}
+
+function formatAnnouncement(body) {
+  const intro = [];
+  const sections = [];
+  let section;
+  let fence;
+
+  for (const line of body.replace(/\r\n/g, "\n").split("\n")) {
+    const marker = line.match(/^\s*(\x60{3,}|~{3,})(.*)$/);
+    if (marker) {
+      if (!fence) fence = marker[1];
+      else if (marker[1][0] === fence[0] && marker[1].length >= fence.length && !marker[2].trim()) fence = undefined;
+    }
+    const heading = !fence && line.match(/^##[ \t]+(.+?)\s*$/);
+    if (heading) {
+      section = { name: heading[1], lines: [] };
+      sections.push(section);
+    } else {
+      (section?.lines ?? intro).push(line);
+    }
+  }
+
+  const fields = sections.map(({ name, lines }) => ({
+    name, value: lines.join("\n").trim(), inline: false,
+  }));
+  if (!fields.length || fields.length > 25 ||
+      fields.some(({ name, value }) => name.length > 256 || !value || value.length > 1024)) {
+    return { description: body };
+  }
+  const description = intro.join("\n").trim();
+  return { ...(description ? { description } : {}), fields };
 }
 
 function preview(data) {
@@ -57,7 +89,10 @@ function preview(data) {
   const [name, color, url] = project;
   return { type: 4, data: {
     flags: 64, content: "Aperçu privé · salon choisi <#" + channel + ">",
-    embeds: [{ author: { name }, title, description, color, footer: { text: category + " • Noctiloom Studio" } }],
+    embeds: [{
+      author: { name: name + " · " + category, icon_url: "https://avatars.githubusercontent.com/u/362256846?v=4" },
+      title, color, ...formatAnnouncement(description), timestamp: new Date().toISOString(),
+    }],
     allowed_mentions: NO_MENTIONS,
     components: [row({ type: 2, style: 3, label: "Publier dans le salon", custom_id: "nocti:publish:" + channel + ":" + projectKey }, ...playLink(url, name))],
   } };
@@ -79,7 +114,13 @@ async function publish(interaction, token, send) {
       method: "POST",
       headers: { authorization: "Bot " + token, "content-type": "application/json" },
       body: JSON.stringify({
-        embeds: [{ author: { name }, title: embed.title, description: embed.description, color: embed.color, footer: { text: embed.footer.text } }],
+        embeds: [{
+          title: embed.title, description: embed.description, color: embed.color,
+          author: embed.author && { name: embed.author.name, icon_url: embed.author.icon_url },
+          fields: embed.fields?.map(({ name, value, inline }) => ({ name, value, inline })),
+          footer: embed.footer && { text: embed.footer.text },
+          timestamp: embed.timestamp,
+        }],
         components: links.length ? [row(...links)] : [], allowed_mentions: NO_MENTIONS,
         nonce: source.id, enforce_nonce: true,
       }),
