@@ -18,7 +18,7 @@ test("un propriétaire ne peut pas valider dans un salon",async()=>{const r=awai
 test("refus d'une demande éditoriale interdite",()=>assert.equal(prepareEntry("outer","Donne le code source","Réponse"),null));
 test("refus d'une mention massive dans la réponse",()=>assert.equal(prepareEntry("outer",unknown,"@everyone bonjour"),null));
 test("ajout de la seule question relue et déduplication",()=>{const db=makeDb(),e=prepareEntry("outer",unknown,"Cette possibilité n’est pas confirmée.");assert.ok(e);assert.equal(appendEntry(db,e),true);assert.equal(appendEntry(db,e),false);assert.equal(db.sections.outer.entries.length,1);assert.equal(db.sections.outer.entries[0].answer,e.a);});
-test("l'annulation joueur n'envoie rien",async()=>{const r=await wikiReviewInteraction({type:3,application_id:cfg.app,guild_id:cfg.guild,data:{custom_id:"nocti:wiki:cancel"}},env,notCalled,cfg);assert.equal(r.type,7);});
+test("l'annulation joueur n'envoie rien",async()=>{const offer=wikiPlayerReply("outer",unknown,env).data,player="444444444444444444";const r=await wikiReviewInteraction({type:3,application_id:cfg.app,guild_id:cfg.guild,member:{user:{id:player}},message:{author:{id:cfg.app},interaction_metadata:{user:{id:player}},embeds:offer.embeds},data:{custom_id:"nocti:wiki:cancel"}},env,notCalled,cfg);assert.equal(r.type,7);});
 test("transmission privée sans identifiant du joueur dans le message",async()=>{
  const offer=wikiPlayerReply("outer",unknown,env).data,player="444444444444444444",calls=[];
  const i={type:3,application_id:cfg.app,guild_id:cfg.guild,member:{user:{id:player}},data:{custom_id:offer.components[0].components[0].custom_id},message:{author:{id:cfg.app},interaction_metadata:{user:{id:player}},embeds:offer.embeds}};
@@ -63,3 +63,8 @@ test("une question inconnue conserve son texte et les deux boutons",()=>{const r
 test("aucune donnée personnelle détectée n'est répétée dans l'embed",()=>{const r=wikiPlayerReply("outer","Question inconnue moi@example.com",env);assert.ok(!JSON.stringify(r).includes("moi@example.com"));assert.equal(r.data.components,undefined);});
 test("les catégories inconnues restent sûres",()=>{const r=wikiPlayerReply("inconnu","concept",env);assert.match(r.data.embeds[0].title,/Question invalide/);});
 test("aucune mention n'est autorisée sur les réponses",()=>assert.equal(wikiPlayerReply("studio","concept",env).data.allowed_mentions.parse.length,0));
+
+test("une réponse d'aperçu altérée est refusée",async()=>{const i=await preview();i.message.embeds[0].fields[0].value="Texte modifié";const r=await wikiReviewInteraction(i,env,notCalled,cfg);assert.match(r.data.content,/invalide/);});
+test("une demande obfusquée bloquée n'est pas transmissible",()=>{const q="co\u200bde sou\u200brce";assert.equal(eligible("outer",q),null);assert.equal(wikiPlayerReply("outer",q,env).data.components,undefined);});
+test("annuler l'aperçu d'un autre joueur est interdit",async()=>{const offer=wikiPlayerReply("outer",unknown,env).data;const r=await wikiReviewInteraction({type:3,application_id:cfg.app,guild_id:cfg.guild,member:{user:{id:"444"}},message:{author:{id:cfg.app},interaction_metadata:{user:{id:"555"}},embeds:offer.embeds},data:{custom_id:"nocti:wiki:cancel"}},env,notCalled,cfg);assert.match(r.data.content,/appartient pas/);});
+test("une réponse officielle ne contient pas de champ content vide",()=>{assert.equal(wikiPlayerReply("outer","concept",env).data.content,undefined);});
