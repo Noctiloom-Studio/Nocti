@@ -4,7 +4,9 @@ La commande /nocti ouvre un formulaire pour choisir un jeu ou une appli, la cat�
 
 ## Wiki des jeux
 
-Tous les membres du serveur peuvent lancer `/nocti-wiki` et choisir un jeu. La réponse est privée. Le bot cherche une réponse dans la FAQ publique de `lib/wiki.js`. Les questions non couvertes sont renvoyées vers le salon du jeu. Ajoute dans la FAQ uniquement des informations publiques vérifiées, sans solution ni révélation.
+Tous les membres du serveur peuvent lancer `/nocti-wiki` et choisir un jeu. La réponse est privée. Le bot recherche localement dans `data/nocti-wiki.json` (FAQ publique), avec le moteur `lib/wiki.js`. Les questions et leurs variantes sont normalisées ; les fautes simples sont tolérées et la catégorie sélectionnée est privilégiée à pertinence égale. En cas de correspondance ambiguë, Nocti demande une précision. Les questions non couvertes sont renvoyées vers le salon approprié. Le moteur ne génère pas de réponses et ne consulte pas les dépôts des jeux. Ajoute dans la FAQ uniquement des informations publiques vérifiées, sans solution ni révélation.
+
+Exécuter `npm test` pour vérifier les questions officielles, leurs alias et les principaux cas de recherche. Cette commande locale ne nécessite ni token Discord ni connexion réseau.
 
 ## Changelogs GitHub
 
