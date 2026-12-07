@@ -338,7 +338,8 @@ function draftFromCommits(commits) {
 }
 
 async function changelogDraft(options, env, send) {
-  const { projet: projectKey, salon: channel, depuis: manual } = options;
+  const { salon: channel, depuis: manual } = options;
+  const projectKey = options.jeu ?? options.projet;
   if (!Object.hasOwn(RELEASE_REPOS, projectKey) || !snowflake.test(channel)) {
     return privateReply("Choisis un projet et un salon de publication.");
   }

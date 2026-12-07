@@ -4,7 +4,7 @@ La commande /nocti ouvre un formulaire pour choisir un jeu ou une appli, la cat�
 
 ## Changelogs GitHub
 
-`/nocti-changelog` prépare un brouillon modifiable à partir de la branche `main` du projet sélectionné. Les titres de commits `feat:`, `fix:` et `perf:`, ainsi que les titres français formulés comme un ajout, une correction ou une amélioration, alimentent les sections joueurs. Relis le formulaire, puis publie depuis l’aperçu privé.
+`/nocti-changelog` prépare un brouillon modifiable à partir de la branche `main` du jeu ou de l’application sélectionné dans le champ `jeu`. Les titres de commits `feat:`, `fix:` et `perf:`, ainsi que les titres français formulés comme un ajout, une correction ou une amélioration, alimentent les sections joueurs. Relis le formulaire, puis publie depuis l’aperçu privé.
 
 Le point de départ est le dernier changelog de ce projet publié par Nocti parmi les 100 derniers messages du salon sélectionné. Pour le premier changelog, Nocti utilise la dernière release GitHub, ou tu peux indiquer explicitement le tag ou SHA déjà annoncé dans `depuis`. Le bot doit pouvoir lire l’historique du salon. Utilise toujours le même salon pour retrouver automatiquement le dernier commit annoncé. Les dépôts publics fonctionnent sans configuration supplémentaire. Un token GitHub en lecture seule peut être configuré via `NOCTI_GITHUB_TOKEN` sur Vercel pour les dépôts privés ou les limites d’API.
 

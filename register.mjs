@@ -4,7 +4,7 @@ const commands = [
   {
     name: "nocti-changelog", description: "Préparer une annonce à partir de GitHub main", type: 1,
     options: [
-      { name: "projet", description: "Projet Noctiloom Studio", type: 3, required: true,
+      { name: "jeu", description: "Jeu ou application pour lequel préparer le changelog", type: 3, required: true,
         choices: [{"name":"Aetherium","value":"aetherium"},{"name":"Afterglow — Beyond Midnight","value":"afterglow"},{"name":"Outer Reach Online","value":"outer"},{"name":"Dumpling Legends","value":"dumpling"},{"name":"SunRain","value":"sunrain"},{"name":"Tidelands","value":"tidelands"},{"name":"Last Signal","value":"last"},{"name":"Tavern to Crown","value":"tavern"},{"name":"Bibliothèque Noctiloom Studio","value":"library"},{"name":"Nocti","value":"nocti"}] },
       { name: "salon", description: "Salon de publication et de suivi du changelog", type: 7, required: true, channel_types: [0, 5] },
       { name: "depuis", description: "Tag ou commit de départ (facultatif)", type: 3, max_length: 100 },
