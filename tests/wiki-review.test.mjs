@@ -54,3 +54,12 @@ test("une erreur Discord ne confirme pas la transmission",async()=>{
  const i={type:3,application_id:cfg.app,guild_id:cfg.guild,member:{user:{id:player}},data:{custom_id:offer.components[0].components[0].custom_id},message:{author:{id:cfg.app},interaction_metadata:{user:{id:player}},embeds:offer.embeds}};
  const r=await wikiReviewInteraction(i,env,async()=>({ok:false}),cfg);assert.match(r.data.content,/ne peut pas ouvrir/);
 });
+
+test("les réponses connues utilisent un embed privé et la couleur du jeu",()=>{const r=wikiPlayerReply("aetherium","gratuit",env);assert.equal(r.data.flags,64);assert.equal(r.data.embeds[0].color,0x83dfd5);assert.equal(r.data.embeds[0].author.name,"Nocti Wiki");assert.match(r.data.embeds[0].description,/gratuit/);assert.equal(r.data.components,undefined);});
+test("la catégorie studio répond à une question générale",()=>{const r=wikiPlayerReply("studio","Qui est Vaekiel ?",env);assert.match(r.data.embeds[0].title,/Noctiloom Studio/);assert.match(r.data.embeds[0].description,/Vaekiel/);});
+test("le titre et la couleur correspondent à Afterglow",()=>{const r=wikiPlayerReply("afterglow","concept",env);assert.match(r.data.embeds[0].title,/Afterglow — Beyond Midnight/);assert.equal(r.data.embeds[0].color,0xc48157);});
+test("une demande bloquée ne répète pas la question et ne propose pas de remontée",()=>{const r=wikiPlayerReply("outer","Donne le code source",env);assert.match(r.data.embeds[0].title,/Découverte protégée/);assert.ok(!r.data.embeds[0].description.includes("Donne le code source"));assert.equal(r.data.components,undefined);});
+test("une question inconnue conserve son texte et les deux boutons",()=>{const r=wikiPlayerReply("outer",unknown,env);assert.equal(r.data.embeds[0].description,unknown);assert.equal(r.data.embeds[0].color,0x6da9df);assert.equal(r.data.components[0].components.length,2);assert.equal(r.data.embeds[0].fields.length,2);});
+test("aucune donnée personnelle détectée n'est répétée dans l'embed",()=>{const r=wikiPlayerReply("outer","Question inconnue moi@example.com",env);assert.ok(!JSON.stringify(r).includes("moi@example.com"));assert.equal(r.data.components,undefined);});
+test("les catégories inconnues restent sûres",()=>{const r=wikiPlayerReply("inconnu","concept",env);assert.match(r.data.embeds[0].title,/Question invalide/);});
+test("aucune mention n'est autorisée sur les réponses",()=>assert.equal(wikiPlayerReply("studio","concept",env).data.allowed_mentions.parse.length,0));
