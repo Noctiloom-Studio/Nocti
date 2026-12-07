@@ -4,7 +4,7 @@ La commande /nocti ouvre un formulaire pour choisir un jeu ou une appli, la cat�
 
 ## Copier des permissions
 
-Utilise `/nocti-permissions` et sélectionne une source et une destination. L’aperçu privé indique le nombre de règles copiées et le nombre de règles propres à la destination qui seront retirées. La confirmation remplace les permissions spécifiques des rôles et membres sur la destination. Les permissions générales du serveur ne sont pas modifiées. Les salons synchronisés avec une catégorie de destination suivent ses modifications.
+Utilise `/nocti-permissions` et cherche le nom de la source et de la destination dans les deux champs. Les suggestions indiquent s’il s’agit d’un salon ou d’une catégorie. L’aperçu privé indique le nombre de règles copiées et le nombre de règles propres à la destination qui seront retirées. La confirmation remplace les permissions spécifiques des rôles et membres sur la destination. Les permissions générales du serveur ne sont pas modifiées. Les salons synchronisés avec une catégorie de destination suivent ses modifications.
 
 La commande est réservée au propriétaire de Nocti sur le serveur. Le bot doit voir les deux salons et disposer des droits de gestion du salon et de ses permissions pour écrire sur la destination.
 

@@ -154,6 +154,42 @@ function permissionFingerprint(channel, entries) {
     .digest("hex").slice(0, 16);
 }
 
+const emptyChannelChoices = { type: 8, data: { choices: [] } };
+
+function channelSearch(value) {
+  return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+}
+
+async function permissionChannelChoices(options, token, send) {
+  const focused = options?.find(option => option.focused &&
+    ["source", "destination"].includes(option.name) && typeof option.value === "string");
+  if (!focused || !token) return emptyChannelChoices;
+  const query = channelSearch(focused.value);
+  const selected = options.find(option => !option.focused &&
+    ["source", "destination"].includes(option.name))?.value;
+  try {
+    const response = await send("https://discord.com/api/v10/guilds/" + GUILD + "/channels", {
+      headers: { authorization: "Bot " + token }, signal: AbortSignal.timeout(1800),
+    });
+    if (!response.ok) return emptyChannelChoices;
+    const channels = await response.json();
+    if (!Array.isArray(channels)) return emptyChannelChoices;
+
+    const choices = channels.filter(channel =>
+      permissionChannelTypes.includes(channel.type) && channel.id !== selected &&
+      (channel.id === query || channelSearch((channel.type === 4 ? "Catégorie " : "Salon ") + channel.name).includes(query))
+    ).sort((a, b) => Number(b.type === 4) - Number(a.type === 4) ||
+      a.position - b.position || a.name.localeCompare(b.name, "fr"))
+      .slice(0, 25).map(channel => ({
+        name: ((channel.type === 4 ? "Catégorie · " : "Salon · #") + channel.name).slice(0, 100),
+        value: channel.id,
+      }));
+    return { type: 8, data: { choices } };
+  } catch {
+    return emptyChannelChoices;
+  }
+}
+
 async function copyPermissions(ids, confirmation, token, send) {
   const [sourceId, destinationId] = ids;
   if (!snowflake.test(sourceId) || !snowflake.test(destinationId) || sourceId === destinationId) {
@@ -251,10 +287,13 @@ export async function handle(request, env = process.env, send = fetch) {
   try { interaction = JSON.parse(raw); } catch { return new Response("Requête invalide", { status: 400 }); }
   if (interaction.type === 1) return Response.json({ type: 1 });
   if (interaction.application_id !== APPLICATION || interaction.guild_id !== GUILD || interaction.member?.user?.id !== OWNER) {
-    return Response.json(privateReply("Cette commande est réservée au propriétaire de Nocti sur Noctiloom Studio."));
+    return Response.json(interaction.type === 4 ? emptyChannelChoices : privateReply("Cette commande est réservée au propriétaire de Nocti sur Noctiloom Studio."));
   }
   const data = interaction.data;
   if (interaction.type === 2 && data?.name === "nocti") return Response.json(modal());
+  if (interaction.type === 4 && data?.name === "nocti-permissions") {
+    return Response.json(await permissionChannelChoices(data.options, env.DISCORD_BOT_TOKEN, send));
+  }
   if (interaction.type === 2 && data?.name === "nocti-permissions") {
     const options = Object.fromEntries((data.options ?? []).map(({ name, value }) => [name, value]));
     return Response.json(await copyPermissions([options.source, options.destination], null, env.DISCORD_BOT_TOKEN, send));
