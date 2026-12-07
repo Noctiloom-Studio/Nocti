@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node register.mjs"
+    "build": "node register.mjs",
+    "test": "node --test tests/wiki.test.mjs"
   },
   "engines": {
     "node": "22.x"
