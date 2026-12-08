@@ -1,3 +1,5 @@
+import { MAX_PANEL_ROLES } from "./lib/reaction-roles.js";
+
 const token = process.env.DISCORD_BOT_TOKEN;
 const commandUrl = "https://discord.com/api/v10/applications/1578883486050427100/guilds/1562904114516459521/commands";
 const gameChoices = [{"name":"Aetherium","value":"aetherium"},{"name":"Afterglow — Beyond Midnight","value":"afterglow"},{"name":"Outer Reach Online","value":"outer"},{"name":"Dumpling Legends","value":"dumpling"},{"name":"SunRain","value":"sunrain"},{"name":"Tidelands","value":"tidelands"},{"name":"Last Signal","value":"last"},{"name":"Tavern to Crown","value":"tavern"},{"name":"Bibliothèque Noctiloom Studio","value":"library"},{"name":"Nocti","value":"nocti"}];
@@ -20,6 +22,16 @@ const commands = [
     ],
   },
   { name: "nocti", description: "Préparer une annonce Noctiloom Studio", type: 1, options: [] },
+  {
+    name: "nocti-roles", description: "Publier un panneau de rôles à boutons", type: 1,
+    default_member_permissions: "268435456",
+    options: [
+      { name: "salon", description: "Salon dans lequel publier les boutons", type: 7, required: true, channel_types: [0, 5] },
+      ...Array.from({ length: MAX_PANEL_ROLES }, (_, index) => ({
+        name: "role" + (index + 1), description: "Rôle proposé en libre-service", type: 8, required: index === 0,
+      })),
+    ],
+  },
   {
     name: "nocti-permissions", description: "Copier les permissions d’un salon ou d’une catégorie", type: 1,
     default_member_permissions: "16",

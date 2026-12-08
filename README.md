@@ -32,6 +32,12 @@ Utilise `/nocti-permissions` et cherche le nom de la source et de la destination
 
 La commande est réservée au propriétaire de Nocti sur le serveur. Le bot doit voir les deux salons et disposer des droits de gestion du salon et de ses permissions pour écrire sur la destination.
 
+## Rôles en libre-service
+
+Le propriétaire peut publier un panneau avec `/nocti-roles` en choisissant un salon et jusqu’à cinq rôles existants. Un membre clique pour prendre ou retirer son propre rôle. La confirmation lui est visible à lui seul. Pour retirer un ancien panneau, supprime son message dans Discord.
+
+Les rôles proposés doivent être dépourvus de permissions générales et ne peuvent pas être gérés par une intégration. Réserve ces rôles aux notifications ou aux accès que tu souhaites ouvrir en libre-service. Discord doit accorder à Nocti la permission **Gérer les rôles**, et le rôle de Nocti doit être placé au-dessus des rôles proposés. Nocti doit aussi pouvoir voir le salon du panneau, y envoyer des messages et intégrer des liens.
+
 ## Activation sur Vercel, depuis le navigateur
 
 1. Importe le dépôt `Noctiloom-Studio/Nocti` dans un projet Vercel dédié. Le code peut être public.

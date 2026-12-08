@@ -29,3 +29,59 @@ test("permissions réservées au propriétaire",async()=>{const r=await result(c
 test("un membre ne peut valider une réponse en DM",async()=>{const r=await result({type:3,application_id:app,user:{id:player},data:{custom_id:"nocti:wiki:approve"}});assert.match(r.data.content,/réservée/);});
 test("le propriétaire peut préparer un brouillon en DM sans réseau",async()=>{const r=await result({type:5,application_id:app,user:{id:owner},data:{custom_id:"nocti:wiki:submit:outer",components:[{component:{custom_id:"question",value:"Est-ce possible de personnaliser la couleur de mon vaisseau ?"}},{component:{custom_id:"answer",value:"Cette possibilité n’est pas confirmée."}}]}});assert.equal(r.data.components[0].components[0].custom_id,"nocti:wiki:approve");});
 test("structure FAQ : identifiants uniques, texte et limites Discord",()=>{const db=JSON.parse(readFileSync(new URL("../data/nocti-wiki.json",import.meta.url),"utf8"));assert.equal(db.schema_version,1);assert.equal(Object.keys(db.sections).length,10);const entries=Object.values(db.sections).flatMap(s=>s.entries);assert.ok(entries.length>=183);assert.equal(new Set(entries.map(e=>e.id)).size,entries.length);for(const e of entries){assert.ok(e.question.trim()&&e.answer.trim()&&e.answer.length<=4096);assert.ok(Array.isArray(e.aliases)&&e.aliases.every(a=>typeof a==="string"&&a.trim()));}});
+
+const panelRole = { id: "111111111111111111", name: "Aetherium", managed: false, permissions: "0" };
+const panelChannel = "222222222222222222";
+const panelCommand = (user, role = panelRole) => {
+  const interaction = command("nocti-roles", user, [
+    { name: "salon", value: panelChannel }, { name: "role1", value: role.id },
+  ]);
+  interaction.id = "333333333333333333";
+  interaction.data.resolved = { roles: { [role.id]: role } };
+  return interaction;
+};
+const roleClick = (roles, server = guild) => ({
+  type: 3, application_id: app, guild_id: server,
+  member: { user: { id: player }, roles },
+  message: { author: { id: app } },
+  data: { custom_id: "nocti:role:" + panelRole.id },
+});
+
+test("seul le propriétaire publie un panneau de rôles sans permissions générales", async () => {
+  assert.match((await result(panelCommand(player))).data.content, /réservée/);
+  assert.match((await result(panelCommand(owner, { ...panelRole, permissions: "8" }))).data.content, /sans permissions/);
+
+  const response = await handle(request(panelCommand(owner)), env, async (url, init) => {
+    assert.equal(new URL(url).pathname, "/api/v10/channels/" + panelChannel + "/messages");
+    const payload = JSON.parse(init.body);
+    assert.deepEqual(payload.allowed_mentions, { parse: [] });
+    assert.equal(payload.components[0].components[0].custom_id, "nocti:role:" + panelRole.id);
+    return Response.json({ id: "333333333333333333" });
+  });
+  assert.match((await response.json()).data.content, /Panneau publié/);
+});
+
+test("un membre ajoute et retire uniquement son propre rôle", async () => {
+  for (const [roles, method, reply] of [[[], "PUT", "Rôle ajouté."], [[panelRole.id], "DELETE", "Rôle retiré."]]) {
+    const calls = [];
+    const response = await handle(request(roleClick(roles)), env, async (url, init) => {
+      calls.push(init.method);
+      if (init.method === "GET") return Response.json(panelRole);
+      assert.equal(new URL(url).pathname, "/api/v10/guilds/" + guild + "/members/" + player + "/roles/" + panelRole.id);
+      return new Response(null, { status: 204 });
+    });
+    const data = (await response.json()).data;
+    assert.equal(data.flags, 64);
+    assert.equal(data.content, reply);
+    assert.deepEqual(calls, ["GET", method]);
+  }
+});
+
+test("un ancien bouton ne peut plus attribuer un rôle devenu privilégié", async () => {
+  const response = await handle(request(roleClick([])), env, async (_, init) => {
+    assert.equal(init.method, "GET");
+    return Response.json({ ...panelRole, permissions: "8" });
+  });
+  assert.match((await response.json()).data.content, /plus disponible/);
+  assert.match((await result(roleClick([], panelChannel))).data.content, /réservée/);
+});
