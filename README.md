@@ -34,7 +34,7 @@ La commande est réservée au propriétaire de Nocti sur le serveur. Le bot doit
 
 ## Rôles en libre-service
 
-Le propriétaire peut publier un panneau avec `/nocti-roles` en choisissant un salon et jusqu’à cinq rôles existants. Un membre clique pour prendre ou retirer son propre rôle. La confirmation lui est visible à lui seul. Pour retirer un ancien panneau, supprime son message dans Discord.
+Le propriétaire peut publier un panneau avec `/nocti-roles` en choisissant un salon et jusqu’à 24 rôles existants. Un membre clique pour prendre ou retirer son propre rôle. La confirmation lui est visible à lui seul. Pour retirer un ancien panneau, supprime son message dans Discord.
 
 Les rôles proposés doivent être dépourvus de permissions générales et ne peuvent pas être gérés par une intégration. Réserve ces rôles aux notifications ou aux accès que tu souhaites ouvrir en libre-service. Discord doit accorder à Nocti la permission **Gérer les rôles**, et le rôle de Nocti doit être placé au-dessus des rôles proposés. Nocti doit aussi pouvoir voir le salon du panneau, y envoyer des messages et intégrer des liens.
 

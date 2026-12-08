@@ -85,3 +85,22 @@ test("un ancien bouton ne peut plus attribuer un rôle devenu privilégié", asy
   assert.match((await response.json()).data.content, /plus disponible/);
   assert.match((await result(roleClick([], panelChannel))).data.content, /réservée/);
 });
+
+test("un panneau de 24 rôles conserve leur ordre sur cinq rangées Discord", async () => {
+  const interaction = panelCommand(owner);
+  const roles = Array.from({ length: 24 }, (_, index) => ({
+    ...panelRole, id: String(111111111111111110n + BigInt(index)), name: "Rôle " + (index + 1),
+  }));
+  interaction.data.options = [
+    { name: "salon", value: panelChannel },
+    ...roles.map((role, index) => ({ name: "role" + (index + 1), value: role.id })),
+  ];
+  interaction.data.resolved.roles = Object.fromEntries(roles.map(role => [role.id, role]));
+  const response = await handle(request(interaction), env, async (_, init) => {
+    const rows = JSON.parse(init.body).components;
+    assert.deepEqual(rows.map(row => row.components.length), [5, 5, 5, 5, 4]);
+    assert.deepEqual(rows.flatMap(row => row.components.map(button => button.label)), roles.map(role => role.name));
+    return Response.json({ id: "333333333333333333" });
+  });
+  assert.match((await response.json()).data.content, /Panneau publié/);
+});
