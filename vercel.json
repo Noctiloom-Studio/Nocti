@@ -1,4 +1,9 @@
 {
   "framework": null,
-  "buildCommand": "npm run build"
+  "buildCommand": "npm run build",
+  "functions": {
+    "api/discord.js": {
+      "maxDuration": 60
+    }
+  }
 }
