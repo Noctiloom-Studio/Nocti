@@ -1,3 +1,4 @@
+import { setupReadOnly } from "../lib/server-setup.js";
 import { createHash, createPublicKey, verify } from "node:crypto";
 import { ROLE_BUTTON, publishRolePanel, togglePanelRole } from "../lib/reaction-roles.js";
 import { wikiPlayerReply, wikiReviewInteraction } from "../lib/wiki-review.js";
@@ -474,6 +475,9 @@ export async function handle(request, env = process.env, send = fetch) {
   }
   if (interaction.application_id !== APPLICATION || interaction.guild_id !== GUILD || interaction.member?.user?.id !== OWNER) {
     return Response.json(interaction.type === 4 ? emptyChannelChoices : privateReply("Cette commande est réservée au propriétaire de Nocti sur Noctiloom Studio."));
+  }
+  if (interaction.type === 2 && data?.name === "nocti-setup") {
+    return setupReadOnly(interaction, env, send, {app:APPLICATION,guild:GUILD,owner:OWNER});
   }
   if (interaction.type === 2 && data?.name === "nocti-roles") {
     return Response.json(privateReply(await publishRolePanel(interaction, GUILD, env.DISCORD_BOT_TOKEN, send)));
