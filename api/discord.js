@@ -1,3 +1,5 @@
+import { permissionHealth } from "../lib/bot-permissions.js";
+import { snapshot as permissionSnapshot } from "../lib/server-setup.js";
 import { permissionWrite } from "../lib/server-write.js";
 import { setupReadOnly } from "../lib/server-setup.js";
 import { createHash, createPublicKey, verify } from "node:crypto";
@@ -479,6 +481,7 @@ export async function handle(request, env = process.env, send = fetch) {
   }
   if (interaction.type === 2 && data?.name === "nocti-setup") {
     if (["apply","restore"].includes(data.options?.[0]?.name)) return permissionWrite(interaction, env, send, {app:APPLICATION,guild:GUILD,owner:OWNER});
+    if (["bootstrap","health","repair"].includes(data.options?.[0]?.name)) return permissionHealth(interaction, env, send, {app:APPLICATION,guild:GUILD,owner:OWNER}, permissionSnapshot);
     return setupReadOnly(interaction, env, send, {app:APPLICATION,guild:GUILD,owner:OWNER});
   }
   if (interaction.type === 2 && data?.name === "nocti-roles") {
