@@ -12,6 +12,9 @@ const commands = [
       {name:"audit",description:"Analyser les rôles et les accès sans modification",type:1},
       {name:"export",description:"Télécharger une sauvegarde privée des permissions",type:1},
       {name:"preview",description:"Simuler un fichier de permissions sans modifier le serveur",type:1,options:[{name:"fichier",description:"Plan JSON de permissions",type:11,required:true}]},
+      {name:"bootstrap",description:"Vérifier le référentiel des droits et guider leur autorisation",type:1,options:[{name:"fichier",description:"Référentiel JSON des droits de Nocti",type:11,required:true}]},
+      {name:"health",description:"Diagnostiquer les permissions effectives de Nocti",type:1},
+      {name:"repair",description:"Préparer une correction limitée des permissions de Nocti",type:1,options:[{name:"salon",description:"Salon individuel à vérifier",type:7,required:true,channel_types:[0,2,5,13,15,16]}]},
       ...[["apply","Préparer ou confirmer les permissions d’un salon"],["restore","Préparer ou confirmer la restauration d’un salon"]].map(([name,description])=>({name,description,type:1,options:[
         {name:"fichier",description:"Plan JSON ou ticket signé Nocti",type:11,required:true},
         {name:"salon",description:"Salon individuel à traiter",type:7,required:true,channel_types:[0,2,5,13,15,16]},
