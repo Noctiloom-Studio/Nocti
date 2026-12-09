@@ -1,3 +1,4 @@
+import { permissionWrite } from "../lib/server-write.js";
 import { setupReadOnly } from "../lib/server-setup.js";
 import { createHash, createPublicKey, verify } from "node:crypto";
 import { ROLE_BUTTON, publishRolePanel, togglePanelRole } from "../lib/reaction-roles.js";
@@ -477,6 +478,7 @@ export async function handle(request, env = process.env, send = fetch) {
     return Response.json(interaction.type === 4 ? emptyChannelChoices : privateReply("Cette commande est réservée au propriétaire de Nocti sur Noctiloom Studio."));
   }
   if (interaction.type === 2 && data?.name === "nocti-setup") {
+    if (["apply","restore"].includes(data.options?.[0]?.name)) return permissionWrite(interaction, env, send, {app:APPLICATION,guild:GUILD,owner:OWNER});
     return setupReadOnly(interaction, env, send, {app:APPLICATION,guild:GUILD,owner:OWNER});
   }
   if (interaction.type === 2 && data?.name === "nocti-roles") {
