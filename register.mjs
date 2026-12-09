@@ -1,3 +1,4 @@
+import { registerCommands } from "./lib/register-commands.js";
 import { MAX_PANEL_ROLES } from "./lib/reaction-roles.js";
 
 const token = process.env.DISCORD_BOT_TOKEN;
@@ -53,14 +54,5 @@ const commands = [
 if (!token || !process.env.DISCORD_PUBLIC_KEY) {
   console.log("Configuration Discord en attente.");
 } else if (process.env.VERCEL_ENV === "production") {
-  for (const command of commands) {
-    const response = await fetch(commandUrl, {
-      method: "POST",
-      headers: { authorization: "Bot " + token, "content-type": "application/json" },
-      body: JSON.stringify(command),
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) throw new Error("Enregistrement de /" + command.name + " refusé par Discord (HTTP " + response.status + ").");
-    console.log("Commande /" + command.name + " enregistrée.");
-  }
+  await registerCommands(commands, commandUrl, token);
 }
