@@ -94,6 +94,16 @@ En cas d’arrêt, exporte l’état réel et prépare de nouveau avec le ticket
 
 Le mode global couvre au maximum 25 catégories et 150 éléments, sans salon hors catégorie ; au maximum six écritures potentielles et une seule catégorie par confirmation. Aucune modification des rôles généraux, aucune création, suppression, modification de hiérarchie, ni attribution Administrateur. Le mécanisme ne vérifie pas les attributions aux membres ou les fils ; les changements concurrents restent possibles, ne pas éditer les droits en parallèle. Les tests sont simulés : validation réelle nécessaire avant généralisation.
 
+## Intégration communautaire — chantier 04.1
+
+`/nocti-onboarding audit` produit un rapport JSON privé : état Communauté et Onboarding, modes standard et avancé, inventaire des salons publics ou accessibles par rôle seul, rôles libre-service candidats, droits généraux effectifs du bot et points à vérifier.
+
+`/nocti-onboarding export` télécharge `nocti-onboarding-backup.json`, comprenant l'objet Onboarding retourné par Discord et l'inventaire des rôles et salons nécessaire à la préparation d'un futur plan. Conserver cette sauvegarde en privé, hors du dépôt.
+
+Les deux sous-commandes sont réservées au propriétaire dans le serveur configuré. Seules des lectures des ressources du serveur sont effectuées. Aucune modification de l'intégration, des permissions V7, des membres, de la hiérarchie ni de l'état Communauté. Les réponses aux interactions sont privées. Les seuils de 7 salons et 5 salons publics en écriture sont des estimations locales, pas une validation par Discord ; le mode avancé inclut les salons associés aux questions. La sauvegarde ne couvre ni le guide du serveur ni l'acceptation du règlement ; elle n'est pas encore importable. Les commandes de prévisualisation, application et restauration feront l'objet d'un chantier séparé après audit réel.
+
+Documentation : https://docs.discord.com/developers/resources/guild#guild-onboarding-object
+
 ## Activation sur Vercel, depuis le navigateur
 
 1. Importe le dépôt `Noctiloom-Studio/Nocti` dans un projet Vercel dédié. Le code peut être public.
