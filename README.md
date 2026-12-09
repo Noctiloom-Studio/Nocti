@@ -76,6 +76,8 @@ Les changements d'une seule règle utilisent PUT ou DELETE sur l'endpoint de per
 
 Le pilote est limité à six écritures directes par catégorie et un budget logiciel de 35 secondes avant de démarrer une nouvelle étape. Aucun rôle général, création, suppression ou déplacement. Les opérations Discord ne sont pas atomiques et une modification concurrente reste possible : ne pas éditer les permissions en parallèle. Les permissions explicites doivent être autorisées manuellement avant de régénérer le plan. Les tests simulent Discord ; la propagation et les droits réels restent à valider sur un pilote. `apply-all` et `restore-all` ne sont pas encore disponibles.
 
+En cas de lecture HTTP 429, Nocti respecte le délai indiqué par Discord, avec deux nouvelles tentatives maximum et dans le budget commun. Les lectures sont séquentielles ; le dernier état vérifié sert au contrôle avant l’étape suivante. Aucune écriture de permissions n’est retentée automatiquement. Si le budget est dépassé, conserver le ticket et exporter l’état réel avant de reprendre ou restaurer.
+
 `/nocti-setup check fichier:PLAN` compare les règles réelles aux règles cibles (et les rôles généraux à leurs valeurs cibles manuelles si présentes), indépendamment de l'état initial. Rapport privé, aucune écriture. Ne vérifie pas les attributions aux membres ou les fils.
 
 ## Activation sur Vercel, depuis le navigateur
