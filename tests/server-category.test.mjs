@@ -1,0 +1,92 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {categorySteps,prepareCategory,verifyCategory,checkConfiguration,categoryCommand} from "../lib/server-category.js";
+const guild="100000000000000000",app="100000000000000001",owner="100000000000000002",game="100000000000000003",bot="100000000000000004",cat="100000000000000005",synced="100000000000000006",special="100000000000000007",fid="100000000000000008";
+const ctx={guild,app,owner},token="fake-token",now=1800000000000;
+const roles=[{id:guild,name:"@everyone",position:0,permissions:"3072",managed:false},{id:game,name:"Aetherium",position:1,permissions:"0",managed:false},{id:bot,name:"Nocti",position:2,permissions:"268438544",managed:true}];
+const b=[{id:guild,type:0,allow:"1024",deny:"0"},{id:bot,type:0,allow:"268436480",deny:"0"}];
+const a=[{id:guild,type:0,allow:"0",deny:"1024"},{id:game,type:0,allow:"3072",deny:"0"},{id:bot,type:0,allow:"268436480",deny:"0"}];
+const d=[{id:guild,type:0,allow:"1024",deny:"2048"},{id:bot,type:0,allow:"268438528",deny:"0"}];
+const e=[{id:guild,type:0,allow:"0",deny:"3072"},{id:game,type:0,allow:"1024",deny:"2048"},{id:bot,type:0,allow:"268438528",deny:"0"}];
+const channels=[{id:cat,name:"Aetherium",type:4,parentId:null,permissionOverwrites:b},{id:synced,name:"reflet",type:0,parentId:cat,permissionOverwrites:b},{id:special,name:"annonces",type:5,parentId:cat,permissionOverwrites:d}];
+const state={guildId:guild,exportedAt:"2026-01-01T00:00:00Z",roles,channels};
+const plan={schemaVersion:1,kind:"nocti-permission-plan-draft",guildId:guild,roles,manualGuildRoleChanges:[],channels:channels.map((c,i)=>({id:c.id,name:c.name,type:c.type,parentId:c.parentId,profile:"TEST",before:c.permissionOverwrites,proposed:i===2?e:a}))};
+const member={user:{id:app,bot:true},roles:[bot]},onboarding={guild_id:guild,enabled:false,default_channel_ids:[]};
+const input={file:plan,state,member,onboarding,operation:"apply-category",categoryId:cat,ctx,token,now};
+const applyState=(rows)=>({...state,channels:state.channels.map(c=>({...c,permissionOverwrites:rows.find(r=>r.id===c.id).rules}))});
+test("category simulation propagates synced children and keeps exceptions",()=>{
+ const ticket=prepareCategory(input);
+ assert.equal(ticket.steps.length,2);
+ assert.deepEqual(ticket.steps[0].affected,[cat,synced]);
+ assert.deepEqual(ticket.steps[1].affected,[special]);
+ assert.equal(verifyCategory({...input,file:ticket}).steps.length,2);
+ assert.deepEqual(state.channels,channels);
+});
+test("rejects a synced child staying on old permissions without a safe detach",()=>{
+ const p={...plan,channels:plan.channels.map(c=>c.id===synced?{...c,proposed:b}:c)};
+ assert.throws(()=>prepareCategory({...input,file:p}),/Synchronisation incompatible/);
+});
+test("rejects stale ticket, altered ticket, missing manual rights and onboarding conflicts",()=>{
+ const t=prepareCategory(input);
+ assert.throws(()=>verifyCategory({...input,file:{...t,after:[]}}),/altéré/);
+ assert.throws(()=>verifyCategory({...input,file:t,now:now+600001}),/expiré/);
+ assert.throws(()=>verifyCategory({...input,file:t,state:{...state,channels:[...channels,{id:fid,name:"new",type:0,parentId:cat,permissionOverwrites:b}]}}),/Contexte/);
+ const s={...state,channels:channels.map(c=>c.id===cat?{...c,permissionOverwrites:b.filter(o=>o.id!==bot)}:c)};
+ const p={...plan,channels:plan.channels.map(c=>c.id===cat?{...c,before:s.channels[0].permissionOverwrites}:c)};
+ assert.throws(()=>prepareCategory({...input,state:s,file:p}),/manuellement/);
+ assert.throws(()=>prepareCategory({...input,onboarding:{...onboarding,enabled:true,default_channel_ids:[synced]}}),/intégration/);
+});
+test("restore accepts a verified partial prefix and exact full state, not unknown state",()=>{
+ const t=prepareCategory(input);
+ const steps=categorySteps(t.before,t.after);
+ for(const rows of [steps[0].after,t.after]){
+  const restore={...input,operation:"restore-category",file:t,state:applyState(rows),now:now+1000000};
+  const r=prepareCategory(restore);
+  assert.deepEqual(r.after,t.before);
+  assert.equal(verifyCategory({...restore,file:r}).p.operation,"restore-category");
+ }
+ const unknown=structuredClone(t.before);unknown[2].rules=a;
+ assert.throws(()=>prepareCategory({...input,operation:"restore-category",file:t,state:applyState(unknown)}),/État non reconnu/);
+});
+test("check compares target rather than original permissions",()=>{
+ const t=prepareCategory(input);
+ assert.equal(checkConfiguration(plan,state).channels.filter(c=>c.conform).length,0);
+ assert.equal(checkConfiguration(plan,applyState(t.after)).channels.filter(c=>c.conform).length,3);
+});
+test("integration: owner only, no write before confirmation, stops on 403 with recoverable prefix",async()=>{
+ const url="https://cdn.discordapp.com/attachments/100000000000000010/"+fid+"/plan.json";
+ let received=plan,uploaded,current=structuredClone(channels),writes=[],lastText="";
+ const make=(confirm=false,user=owner,op="apply-category")=>({application_id:app,guild_id:guild,member:{user:{id:user}},type:2,id:"100000000000000009",token:"test",data:{name:"nocti-setup",options:[{name:op,type:1,options:[{name:"fichier",type:11,value:fid},{name:"categorie",type:7,value:cat},{name:"confirmer",type:5,value:confirm}]}],resolved:{attachments:{[fid]:{id:fid,filename:"plan.json",size:500,url}}}}});
+ const norm=rules=>JSON.stringify([...rules].sort((a,b)=>a.id.localeCompare(b.id)));
+ let failSpecial=true;
+ const send=async(u,o)=>{
+ if(u===url)return Response.json(received);
+ if(u.endsWith("/callback")){assert.equal(JSON.parse(o.body).data.flags,64);return new Response(null,{status:204});}
+ if(u.endsWith("/roles"))return Response.json(roles);
+ if(u.endsWith("/members/"+app))return Response.json(member);
+ if(u.endsWith("/onboarding"))return Response.json(onboarding);
+ if(u.endsWith("/guilds/"+guild+"/channels"))return Response.json(current.map(c=>({...c,guild_id:guild,parent_id:c.parentId,permission_overwrites:c.permissionOverwrites})));
+ if(u.endsWith("/messages/@original")){
+  if(o.body instanceof FormData){uploaded=JSON.parse(await o.body.get("files[0]").text());lastText=JSON.parse(o.body.get("payload_json")).content;}else lastText=JSON.parse(o.body).content;
+  return Response.json({});
+ }
+ const id=u.split("/").at(-1);assert.equal(o.method,"PATCH");
+ writes.push(id);
+ if(id===special&&failSpecial)return Response.json({code:50013},{status:403});
+ const target=JSON.parse(o.body).permission_overwrites;
+ const old=current.find(c=>c.id===id).permissionOverwrites;
+ current=current.map(c=>c.id===id||id===cat&&c.parentId===cat&&norm(c.permissionOverwrites)===norm(old)?{...c,permissionOverwrites:target}:c);
+ return Response.json({});
+ };
+ const env={DISCORD_BOT_TOKEN:token};
+ await categoryCommand(make(false,game),env,send,ctx);assert.deepEqual(writes,[]);
+ await categoryCommand(make(true),env,send,ctx);assert.deepEqual(writes,[]);
+ await categoryCommand(make(),env,send,ctx);const initial=uploaded;assert.equal(initial.kind,"nocti-category-ticket");assert.deepEqual(writes,[]);
+ received=initial;await categoryCommand(make(true),env,send,ctx);
+ assert.deepEqual(writes,[cat,special]);assert.equal(uploaded.verified,1);assert.match(lastText,/50013/);
+ received=initial;await categoryCommand(make(false,owner,"restore-category"),env,send,ctx);
+ assert.equal(uploaded.operation,"restore-category");received=uploaded;failSpecial=false;
+ await categoryCommand(make(true,owner,"restore-category"),env,send,ctx);
+ assert.match(lastText,/Catégorie vérifiée/);
+ assert.deepEqual(current.map(c=>norm(c.permissionOverwrites)),channels.map(c=>norm(c.permissionOverwrites)));
+});
