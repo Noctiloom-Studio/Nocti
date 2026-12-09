@@ -5,6 +5,14 @@ const commandUrl = "https://discord.com/api/v10/applications/1578883486050427100
 const gameChoices = [{"name":"Aetherium","value":"aetherium"},{"name":"Afterglow — Beyond Midnight","value":"afterglow"},{"name":"Outer Reach Online","value":"outer"},{"name":"Dumpling Legends","value":"dumpling"},{"name":"SunRain","value":"sunrain"},{"name":"Tidelands","value":"tidelands"},{"name":"Last Signal","value":"last"},{"name":"Tavern to Crown","value":"tavern"},{"name":"Bibliothèque Noctiloom Studio","value":"library"},{"name":"Nocti","value":"nocti"}];
 const commands = [
   {
+    name: "nocti-setup", description: "Auditer et exporter la configuration du serveur", type: 1,
+    default_member_permissions: "0",
+    options: [
+      {name:"audit",description:"Analyser les rôles et les accès sans modification",type:1},
+      {name:"export",description:"Télécharger une sauvegarde privée des permissions",type:1},
+    ],
+  },
+  {
     name: "nocti-wiki", description: "Poser une question sur le studio ou ses jeux, sans spoilers", type: 1,
     options: [
       { name: "jeu", description: "Studio, bibliothèque ou jeu", type: 3, required: true,
