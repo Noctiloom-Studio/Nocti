@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {categorySteps,prepareCategory,verifyCategory,checkConfiguration,categoryCommand} from "../lib/server-category.js";
+import {categorySteps,prepareCategory,verifyCategory,checkConfiguration,categoryCommand,readDiscordJson} from "../lib/server-category.js";
 const guild="100000000000000000",app="100000000000000001",owner="100000000000000002",game="100000000000000003",bot="100000000000000004",cat="100000000000000005",synced="100000000000000006",special="100000000000000007",fid="100000000000000008";
 const ctx={guild,app,owner},token="fake-token",now=1800000000000;
 const roles=[{id:guild,name:"@everyone",position:0,permissions:"3072",managed:false},{id:game,name:"Aetherium",position:1,permissions:"0",managed:false},{id:bot,name:"Nocti",position:2,permissions:"268438544",managed:true}];
@@ -58,13 +58,13 @@ test("integration: owner only, no write before confirmation, stops on 403 with r
  let received=plan,uploaded,current=structuredClone(channels),writes=[],lastText="";
  const make=(confirm=false,user=owner,op="apply-category")=>({application_id:app,guild_id:guild,member:{user:{id:user}},type:2,id:"100000000000000009",token:"test",data:{name:"nocti-setup",options:[{name:op,type:1,options:[{name:"fichier",type:11,value:fid},{name:"categorie",type:7,value:cat},{name:"confirmer",type:5,value:confirm}]}],resolved:{attachments:{[fid]:{id:fid,filename:"plan.json",size:500,url}}}}});
  const norm=rules=>JSON.stringify([...rules].sort((a,b)=>a.id.localeCompare(b.id)));
- let failSpecial=true;
+ let failSpecial=true,limited=false,readRetryCount=0;
  const send=async(u,o)=>{
  if(u===url)return Response.json(received);
  if(u.endsWith("/callback")){assert.equal(JSON.parse(o.body).data.flags,64);return new Response(null,{status:204});}
  if(u.endsWith("/roles"))return Response.json(roles);
  if(u.endsWith("/members/"+app))return Response.json(member);
- if(u.endsWith("/onboarding"))return Response.json(onboarding);
+ if(u.endsWith("/onboarding")){if(writes.length===1&&!limited){limited=true;readRetryCount++;return Response.json({retry_after:0.01},{status:429});}return Response.json(onboarding);}
  if(u.endsWith("/guilds/"+guild+"/channels"))return Response.json(current.map(c=>({...c,guild_id:guild,parent_id:c.parentId,permission_overwrites:c.permissionOverwrites})));
  if(u.endsWith("/messages/@original")){
   if(o.body instanceof FormData){uploaded=JSON.parse(await o.body.get("files[0]").text());lastText=JSON.parse(o.body.get("payload_json")).content;}else lastText=JSON.parse(o.body).content;
@@ -83,10 +83,27 @@ test("integration: owner only, no write before confirmation, stops on 403 with r
  await categoryCommand(make(true),env,send,ctx);assert.deepEqual(writes,[]);
  await categoryCommand(make(),env,send,ctx);const initial=uploaded;assert.equal(initial.kind,"nocti-category-ticket");assert.deepEqual(writes,[]);
  received=initial;await categoryCommand(make(true),env,send,ctx);
- assert.deepEqual(writes,[cat,special]);assert.equal(uploaded.verified,1);assert.match(lastText,/50013/);
+ assert.deepEqual(writes,[cat,special]);assert.equal(readRetryCount,1);assert.equal(uploaded.verified,1);assert.match(lastText,/50013/);
  received=initial;await categoryCommand(make(false,owner,"restore-category"),env,send,ctx);
  assert.equal(uploaded.operation,"restore-category");received=uploaded;failSpecial=false;
  await categoryCommand(make(true,owner,"restore-category"),env,send,ctx);
  assert.match(lastText,/Catégorie vérifiée/);
  assert.deepEqual(current.map(c=>norm(c.permissionOverwrites)),channels.map(c=>norm(c.permissionOverwrites)));
+});
+
+test("read retries honor Discord seconds and the largest supplied delay",async()=>{
+ let time=0,calls=0;const delays=[];
+ const send=async(url,o)=>{assert.equal(o.method,"GET");calls++;
+  if(calls===1)return Response.json({retry_after:1.5},{status:429,headers:{"retry-after":"2","x-ratelimit-reset-after":"1"}});
+  return Response.json({ok:true});
+ };
+ const result=await readDiscordJson(send,"https://discord.com/api/v10/test",{},{deadline:20000,clock:()=>time,wait:async ms=>{delays.push(ms);time+=ms;}});
+ assert.deepEqual(result,{ok:true});assert.deepEqual(delays,[2250]);assert.equal(calls,2);
+});
+test("read refuses long waits and repeated 429; other HTTP errors never retry",async()=>{
+ for(const [status,retry,deadline,expectedCalls] of [[429,30,20000,1],[429,1,20000,3],[403,1,20000,1]]){
+  let time=0,calls=0;
+  await assert.rejects(()=>readDiscordJson(async()=>{calls++;return Response.json({retry_after:retry},{status});},"https://discord.com/api/v10/test",{},{deadline,clock:()=>time,wait:async ms=>{time+=ms;}}),new RegExp("HTTP "+status));
+  assert.equal(calls,expectedCalls);
+ }
 });
