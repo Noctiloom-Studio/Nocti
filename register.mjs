@@ -11,6 +11,7 @@ const commands = [
     options: [
       {name:"audit",description:"Analyser les rôles et les accès sans modification",type:1},
       {name:"export",description:"Télécharger une sauvegarde privée des permissions",type:1},
+      {name:"preview",description:"Simuler un fichier de permissions sans modifier le serveur",type:1,options:[{name:"fichier",description:"Plan JSON de permissions",type:11,required:true}]},
     ],
   },
   {
