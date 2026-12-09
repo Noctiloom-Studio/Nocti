@@ -60,6 +60,14 @@ Pour revenir en arrière, utilise `/nocti-setup restore fichier:TICKET_APPLICATI
 
 Périmètre volontairement limité : un salon textuel, vocal, d’annonces ou forum (hors fils) par opération ; aucune écriture de catégorie ni de rôle général. Les règles de salons concernant des rôles élevés ne modifient pas les rôles eux-mêmes ; Discord reste décisionnaire pour l’autorisation. Un refus ou une réponse incertaine exige un nouvel export avant de réessayer. Discord ne fournit pas de transaction ni de compare-and-swap : éviter toute édition concurrente des permissions. Aucun essai automatique sur le serveur réel. Le traitement groupé des catégories synchronisées et check restent à développer. Ne jamais donner Administrateur au bot.
 
+## Droits essentiels de Nocti
+
+- `/nocti-setup bootstrap fichier:` lit le référentiel privé `nocti-permissions.json` (type `nocti-bot-permission-reference`, version 1), vérifie son serveur, rôle, masque et salon pilote, puis génère un rapport privé des autorisations manuelles à effectuer. Le référentiel est comparé à une liste fixe de neuf permissions ; il ne peut pas octroyer de droits.
+- `/nocti-setup health` diagnostique les droits explicites du rôle Nocti, les droits cumulés de ses rôles réels et les règles individuelles par salon. Le rapport distingue les permissions manquantes et l'autorisation explicite de Gérer les permissions. Il signale Administrateur s’il est présent. Aucun droit modifié.
+- `/nocti-setup repair salon:` prépare uniquement un ticket signé qui rend explicite Gérer les permissions sur le rôle Nocti dans un salon individuel, si le bot détient déjà effectivement ce droit et si les contrôles d’application passent. Pour confirmer, utilise `/nocti-setup apply` avec le ticket, le même salon et confirmer: vrai dans les dix minutes. Le retour arrière utilise restore. Une permission effective manquante ou un refus explicite exige une correction manuelle par le propriétaire. Le salon peut se désynchroniser de sa catégorie.
+
+Les changements d'une seule règle utilisent PUT ou DELETE sur l'endpoint de permission du salon, sans renvoyer les autres règles. Les changements multiples conservent le mécanisme PATCH existant. Les refus remontent le code HTTP et, si fourni, le code numérique Discord. Cette étape ne garantit pas la résolution d’un refus 403. Aucun changement de hiérarchie, aucune attribution automatique d'Administrateur, aucune modification générale des rôles. Après une autorisation manuelle, relancer health et export avant de reconstruire les plans ; les anciens tickets peuvent être périmés. Ne pas publier les fichiers privés. Les trois commandes sont réservées au propriétaire.
+
 ## Activation sur Vercel, depuis le navigateur
 
 1. Importe le dépôt `Noctiloom-Studio/Nocti` dans un projet Vercel dédié. Le code peut être public.
