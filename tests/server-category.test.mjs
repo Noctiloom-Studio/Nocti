@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {categorySteps,prepareCategory,verifyCategory,checkConfiguration,categoryCommand,readDiscordJson} from "../lib/server-category.js";
+import {createHmac} from "node:crypto";
+import {categorySteps,prepareCategory,verifyCategory,checkConfiguration,categoryCommand,readDiscordJson,stepOutcomes} from "../lib/server-category.js";
 const guild="100000000000000000",app="100000000000000001",owner="100000000000000002",game="100000000000000003",bot="100000000000000004",cat="100000000000000005",synced="100000000000000006",special="100000000000000007",fid="100000000000000008";
 const ctx={guild,app,owner},token="fake-token",now=1800000000000;
 const roles=[{id:guild,name:"@everyone",position:0,permissions:"3072",managed:false},{id:game,name:"Aetherium",position:1,permissions:"0",managed:false},{id:bot,name:"Nocti",position:2,permissions:"268438544",managed:true}];
@@ -14,12 +15,16 @@ const plan={schemaVersion:1,kind:"nocti-permission-plan-draft",guildId:guild,rol
 const member={user:{id:app,bot:true},roles:[bot]},onboarding={guild_id:guild,enabled:false,default_channel_ids:[]};
 const input={file:plan,state,member,onboarding,operation:"apply-category",categoryId:cat,ctx,token,now};
 const applyState=(rows)=>({...state,channels:state.channels.map(c=>({...c,permissionOverwrites:rows.find(r=>r.id===c.id).rules}))});
-test("category simulation propagates synced children and keeps exceptions",()=>{
+test("category simulation reserves direct writes and recognizes optional propagation",()=>{
  const ticket=prepareCategory(input);
- assert.equal(ticket.steps.length,2);
- assert.deepEqual(ticket.steps[0].affected,[cat,synced]);
- assert.deepEqual(ticket.steps[1].affected,[special]);
- assert.equal(verifyCategory({...input,file:ticket}).steps.length,2);
+ assert.equal(ticket.schemaVersion,2);
+ assert.equal(ticket.steps.length,3);
+ assert.deepEqual(ticket.steps[0].affected,[cat]);
+ assert.deepEqual(ticket.steps[0].possiblePropagation,[synced]);
+ assert.deepEqual(ticket.steps.map(s=>s.id),[cat,synced,special]);
+ const steps=verifyCategory({...input,file:ticket}).steps;
+ assert.equal(steps.length,3);
+ assert.equal(stepOutcomes(steps[0],ticket.after).length,2);
  assert.deepEqual(state.channels,channels);
 });
 test("rejects a synced child staying on old permissions without a safe detach",()=>{
@@ -39,7 +44,7 @@ test("rejects stale ticket, altered ticket, missing manual rights and onboarding
 test("restore accepts a verified partial prefix and exact full state, not unknown state",()=>{
  const t=prepareCategory(input);
  const steps=categorySteps(t.before,t.after);
- for(const rows of [steps[0].after,t.after]){
+ for(const rows of [...stepOutcomes(steps[0],t.after),t.after]){
   const restore={...input,operation:"restore-category",file:t,state:applyState(rows),now:now+1000000};
   const r=prepareCategory(restore);
   assert.deepEqual(r.after,t.before);
@@ -51,9 +56,10 @@ test("restore accepts a verified partial prefix and exact full state, not unknow
 test("check compares target rather than original permissions",()=>{
  const t=prepareCategory(input);
  assert.equal(checkConfiguration(plan,state).channels.filter(c=>c.conform).length,0);
+ assert.ok(checkConfiguration(plan,state).channels[0].differences.length);
  assert.equal(checkConfiguration(plan,applyState(t.after)).channels.filter(c=>c.conform).length,3);
 });
-test("integration: owner only, no write before confirmation, stops on 403 with recoverable prefix",async()=>{
+for(const propagate of [true,false])test("integration: propagation="+propagate+", owner only, stops on 403 and resumes or restores",async()=>{
  const url="https://cdn.discordapp.com/attachments/100000000000000010/"+fid+"/plan.json";
  let received=plan,uploaded,current=structuredClone(channels),writes=[],lastText="";
  const make=(confirm=false,user=owner,op="apply-category")=>({application_id:app,guild_id:guild,member:{user:{id:user}},type:2,id:"100000000000000009",token:"test",data:{name:"nocti-setup",options:[{name:op,type:1,options:[{name:"fichier",type:11,value:fid},{name:"categorie",type:7,value:cat},{name:"confirmer",type:5,value:confirm}]}],resolved:{attachments:{[fid]:{id:fid,filename:"plan.json",size:500,url}}}}});
@@ -75,7 +81,7 @@ test("integration: owner only, no write before confirmation, stops on 403 with r
  if(id===special&&failSpecial)return Response.json({code:50013},{status:403});
  const target=JSON.parse(o.body).permission_overwrites;
  const old=current.find(c=>c.id===id).permissionOverwrites;
- current=current.map(c=>c.id===id||id===cat&&c.parentId===cat&&norm(c.permissionOverwrites)===norm(old)?{...c,permissionOverwrites:target}:c);
+ current=current.map(c=>c.id===id||propagate&&id===cat&&c.parentId===cat&&norm(c.permissionOverwrites)===norm(old)?{...c,permissionOverwrites:target}:c);
  return Response.json({});
  };
  const env={DISCORD_BOT_TOKEN:token};
@@ -83,7 +89,12 @@ test("integration: owner only, no write before confirmation, stops on 403 with r
  await categoryCommand(make(true),env,send,ctx);assert.deepEqual(writes,[]);
  await categoryCommand(make(),env,send,ctx);const initial=uploaded;assert.equal(initial.kind,"nocti-category-ticket");assert.deepEqual(writes,[]);
  received=initial;await categoryCommand(make(true),env,send,ctx);
- assert.deepEqual(writes,[cat,special]);assert.equal(readRetryCount,1);assert.equal(uploaded.verified,1);assert.match(lastText,/50013/);
+ assert.deepEqual(writes,propagate?[cat,special]:[cat,synced,special]);assert.equal(readRetryCount,1);assert.equal(uploaded.verified,propagate?1:2);assert.match(lastText,/50013/);
+ assert.equal(uploaded.pending,special);assert.equal(uploaded.completed.length,propagate?1:2);assert.ok(uploaded.differences.find(c=>c.id===special).rules.length);
+ received=initial;await categoryCommand(make(),env,send,ctx);
+ assert.equal(uploaded.steps.length,1);assert.deepEqual(uploaded.origin,initial.before);
+ received=uploaded;failSpecial=false;await categoryCommand(make(true),env,send,ctx);assert.match(lastText,/Catégorie vérifiée/);
+ assert.deepEqual(current.map(c=>norm(c.permissionOverwrites)),initial.after.map(c=>norm(c.rules)));
  received=initial;await categoryCommand(make(false,owner,"restore-category"),env,send,ctx);
  assert.equal(uploaded.operation,"restore-category");received=uploaded;failSpecial=false;
  await categoryCommand(make(true,owner,"restore-category"),env,send,ctx);
@@ -106,4 +117,28 @@ test("read refuses long waits and repeated 429; other HTTP errors never retry",a
   await assert.rejects(()=>readDiscordJson(async()=>{calls++;return Response.json({retry_after:retry},{status});},"https://discord.com/api/v10/test",{},{deadline,clock:()=>time,wait:async ms=>{time+=ms;}}),new RegExp("HTTP "+status));
   assert.equal(calls,expectedCalls);
  }
+});
+
+test("partial propagation and legacy signed backups are recognized without trusting arbitrary changes",()=>{
+ const second={...channels[1],id:fid,name:"retours"};
+ const extraState={...state,channels:[...channels,second]};
+ const extraPlan={...plan,channels:[...plan.channels,{...plan.channels[1],id:fid,name:second.name}]};
+ const x={...input,state:extraState,file:extraPlan};
+ const t=prepareCategory(x),first=categorySteps(t.before,t.after)[0];
+ const possibilities=stepOutcomes(first,t.after);
+ assert.equal(possibilities.length,4);
+ const partial=possibilities[1];
+ const live={...extraState,channels:extraState.channels.map(c=>({...c,permissionOverwrites:partial.find(r=>r.id===c.id).rules}))};
+ const resumed=prepareCategory({...x,state:live,file:t,now:now+1000000});
+ assert.deepEqual(resumed.origin,t.before);assert.equal(resumed.steps.length,2);
+ const {signature,origin,...legacy}=t;legacy.schemaVersion=1;
+ const old={...legacy,signature:createHmac("sha256",token).update("nocti-category-v1\\0".replace("\\0","\0")).update(JSON.stringify(legacy)).digest("hex")};
+ assert.throws(()=>verifyCategory({...x,file:old}),/Ancien ticket/);
+ const restored=prepareCategory({...x,state:live,file:old,operation:"restore-category"});
+ assert.deepEqual(restored.after,t.before);
+});
+test("unexpected changes to unrelated child rules are not a reachable prefix",()=>{
+ const t=prepareCategory(input),wrong=structuredClone(t.before);
+ wrong[0].rules=a;wrong[2].rules=b;
+ assert.throws(()=>prepareCategory({...input,file:t,state:applyState(wrong)}),/État non reconnu/);
 });
