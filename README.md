@@ -38,6 +38,14 @@ Le propriétaire peut publier un panneau avec `/nocti-roles` en choisissant un s
 
 Les rôles proposés doivent être dépourvus de permissions générales et ne peuvent pas être gérés par une intégration. Réserve ces rôles aux notifications ou aux accès que tu souhaites ouvrir en libre-service. Discord doit accorder à Nocti la permission **Gérer les rôles**, et le rôle de Nocti doit être placé au-dessus des rôles proposés. Nocti doit aussi pouvoir voir le salon du panneau, y envoyer des messages et intégrer des liens.
 
+## Audit et export des permissions (lecture seule)
+
+`/nocti-setup audit` compare les rôles et catégories existants aux noms attendus, signale les catégories de jeux visibles par @everyone ou invisibles au rôle seul, et fournit un rapport JSON privé. Il ne simule pas les droits cumulés d’un membre. Les catégories non créées sont signalées, jamais créées automatiquement.
+
+`/nocti-setup export` joint une sauvegarde JSON privée des rôles et salons existants, de leurs identifiants, positions, couleurs et permissions générales/spécifiques. L’inventaire exclut les fils, les messages et les attributions individuelles des rôles. Les permissions individuelles sur les salons sont conservées dans les règles exportées. Ne pas publier ce fichier dans le dépôt public ni partager son lien.
+
+Les deux sous-commandes sont réservées au propriétaire déjà identifié dans le code, sur le serveur officiel, même si d’autres membres ont le droit Administrateur. Elles utilisent uniquement les lectures Discord pour l’inventaire et une réponse éphémère pour transmettre le fichier. Aucun droit, rôle ou salon n’est modifié. Nocti doit pouvoir récupérer les rôles et salons du serveur. L’export doit être vérifié en conditions réelles avant de concevoir les commandes d’application/restauration.
+
 ## Activation sur Vercel, depuis le navigateur
 
 1. Importe le dépôt `Noctiloom-Studio/Nocti` dans un projet Vercel dédié. Le code peut être public.
