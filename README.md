@@ -46,6 +46,12 @@ Les rôles proposés doivent être dépourvus de permissions générales et ne p
 
 Les deux sous-commandes sont réservées au propriétaire déjà identifié dans le code, sur le serveur officiel, même si d’autres membres ont le droit Administrateur. Elles utilisent uniquement les lectures Discord pour l’inventaire et une réponse éphémère pour transmettre le fichier. Aucun droit, rôle ou salon n’est modifié. Nocti doit pouvoir récupérer les rôles et salons du serveur. L’export doit être vérifié en conditions réelles avant de concevoir les commandes d’application/restauration.
 
+## Simulation d’un référentiel privé
+
+`/nocti-setup preview fichier:` accepte le plan JSON privé de type `nocti-permission-plan-draft` (schemaVersion 1, jusqu’à 1 Mio). Nocti lit la pièce jointe depuis le CDN Discord uniquement, sans y transmettre son token, puis récupère les rôles et salons réels. La simulation vérifie les identifiants, les permissions de référence, les doublons, les bits incompatibles et les règles individuelles inchangées. Un inventaire modifié ou incomplet entraîne un statut de conflit : réexporter et reconstruire le plan. Le rapport `server-preview.json` est privé et détaille les différences par salon, les modifications générales manuelles, les accès par rôle et les points de vigilance liés à Nocti et aux rôles protégés.
+
+Cette simulation ne constitue pas une autorisation d’application. Elle ne modifie aucun droit, ne contrôle pas les membres ou les fils existants, ni les réglages d’intégration communautaire, et ne garantit pas que Discord autorisera chaque modification. Les droits calculés sont ceux d’un rôle seul avec @everyone, avant les modifications générales manuelles. Les commandes apply, restore et check ne sont pas encore disponibles. Ne pas placer le plan ou le rapport réel dans GitHub.
+
 ## Activation sur Vercel, depuis le navigateur
 
 1. Importe le dépôt `Noctiloom-Studio/Nocti` dans un projet Vercel dédié. Le code peut être public.
