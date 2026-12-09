@@ -5,6 +5,11 @@ const token = process.env.DISCORD_BOT_TOKEN;
 const commandUrl = "https://discord.com/api/v10/applications/1578883486050427100/guilds/1562904114516459521/commands";
 const gameChoices = [{"name":"Aetherium","value":"aetherium"},{"name":"Afterglow — Beyond Midnight","value":"afterglow"},{"name":"Outer Reach Online","value":"outer"},{"name":"Dumpling Legends","value":"dumpling"},{"name":"SunRain","value":"sunrain"},{"name":"Tidelands","value":"tidelands"},{"name":"Last Signal","value":"last"},{"name":"Tavern to Crown","value":"tavern"},{"name":"Bibliothèque Noctiloom Studio","value":"library"},{"name":"Nocti","value":"nocti"}];
 const commands = [
+  {name:"nocti-onboarding",description:"Auditer et sauvegarder l’intégration communautaire",type:1,
+   default_member_permissions:"0",options:[
+    {name:"audit",description:"Analyser l’intégration et ses contraintes sans modification",type:1},
+    {name:"export",description:"Télécharger une sauvegarde privée de l’intégration",type:1}
+   ]},
   {
     name: "nocti-setup", description: "Auditer et exporter la configuration du serveur", type: 1,
     default_member_permissions: "0",
