@@ -483,7 +483,7 @@ export async function handle(request, env = process.env, send = fetch) {
   if (interaction.type === 2 && data?.name === "nocti-setup") {
     if (["apply","restore"].includes(data.options?.[0]?.name)) return permissionWrite(interaction, env, send, {app:APPLICATION,guild:GUILD,owner:OWNER});
     if (["bootstrap","health","repair"].includes(data.options?.[0]?.name)) return permissionHealth(interaction, env, send, {app:APPLICATION,guild:GUILD,owner:OWNER}, permissionSnapshot);
-    if (["apply-category","restore-category","check"].includes(data.options?.[0]?.name)) return categoryCommand(interaction, env, send, {app:APPLICATION,guild:GUILD,owner:OWNER});
+    if (["apply-category","restore-category","check","apply-all","restore-all"].includes(data.options?.[0]?.name)) return categoryCommand(interaction, env, send, {app:APPLICATION,guild:GUILD,owner:OWNER});
     return setupReadOnly(interaction, env, send, {app:APPLICATION,guild:GUILD,owner:OWNER});
   }
   if (interaction.type === 2 && data?.name === "nocti-roles") {
