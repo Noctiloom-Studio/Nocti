@@ -68,6 +68,16 @@ Périmètre volontairement limité : un salon textuel, vocal, d’annonces ou fo
 
 Les changements d'une seule règle utilisent PUT ou DELETE sur l'endpoint de permission du salon, sans renvoyer les autres règles. Les changements multiples conservent le mécanisme PATCH existant. Les refus remontent le code HTTP et, si fourni, le code numérique Discord. Cette étape ne garantit pas la résolution d’un refus 403. Aucun changement de hiérarchie, aucune attribution automatique d'Administrateur, aucune modification générale des rôles. Après une autorisation manuelle, relancer health et export avant de reconstruire les plans ; les anciens tickets peuvent être périmés. Ne pas publier les fichiers privés. Les trois commandes sont réservées au propriétaire.
 
+## Configuration groupée par catégorie (phase pilote)
+
+`/nocti-setup apply-category fichier:PLAN categorie:CATEGORIE` prépare un ticket privé signé et liste les écritures directes et leurs effets sur les salons synchronisés. Aucun changement avant confirmation. Télécharge le ticket puis relance avec ce fichier, la même catégorie et `confirmer:True` dans les 10 minutes. Chaque étape compare les rôles, les droits du bot, l’intégration communautaire et l’état de toute la catégorie avant et après l’écriture. Les salons synchronisés peuvent être modifiés par propagation. Les cas de synchronisation incompatibles sont refusés avant confirmation. Nocti doit bénéficier de Gérer les permissions explicitement dans chaque cible d’écriture directe, y compris la catégorie, et conserver cette autorisation dans les états cibles. Ne pas donner Administrateur.
+
+`/nocti-setup restore-category fichier:TICKET_APPLICATION categorie:CATEGORIE` prépare un retour arrière depuis l’état final ou un état intermédiaire exact connu du ticket initial. Confirme avec le nouveau ticket. Une divergence externe, une propagation inattendue ou un état non reconnu bloque l’opération. Le fichier initial est la sauvegarde indispensable à conserver avant toute confirmation. En cas d’échec, arrêt immédiat, rapport privé si possible, export réel avant une nouvelle action. Aucune relance ni annulation automatique ; un échec pendant la restauration peut nécessiter une intervention manuelle.
+
+Le pilote est limité à six écritures directes par catégorie et un budget logiciel de 35 secondes avant de démarrer une nouvelle étape. Aucun rôle général, création, suppression ou déplacement. Les opérations Discord ne sont pas atomiques et une modification concurrente reste possible : ne pas éditer les permissions en parallèle. Les permissions explicites doivent être autorisées manuellement avant de régénérer le plan. Les tests simulent Discord ; la propagation et les droits réels restent à valider sur un pilote. `apply-all` et `restore-all` ne sont pas encore disponibles.
+
+`/nocti-setup check fichier:PLAN` compare les règles réelles aux règles cibles (et les rôles généraux à leurs valeurs cibles manuelles si présentes), indépendamment de l'état initial. Rapport privé, aucune écriture. Ne vérifie pas les attributions aux membres ou les fils.
+
 ## Activation sur Vercel, depuis le navigateur
 
 1. Importe le dépôt `Noctiloom-Studio/Nocti` dans un projet Vercel dédié. Le code peut être public.
