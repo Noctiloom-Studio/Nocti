@@ -8,7 +8,8 @@ const commands = [
   {name:"nocti-onboarding",description:"Auditer et sauvegarder l’intégration communautaire",type:1,
    default_member_permissions:"0",options:[
     {name:"audit",description:"Analyser l’intégration et ses contraintes sans modification",type:1},
-    {name:"export",description:"Télécharger une sauvegarde privée de l’intégration",type:1}
+    {name:"export",description:"Télécharger une sauvegarde privée de l’intégration",type:1},
+    {name:"preview",description:"Simuler la proposition sans modifier Discord",type:1,options:[{name:"fichier",description:"Proposition JSON d’intégration",type:11,required:true},{name:"sauvegarde",description:"Sauvegarde JSON source de l’intégration",type:11,required:true}]}
    ]},
   {
     name: "nocti-setup", description: "Auditer et exporter la configuration du serveur", type: 1,
