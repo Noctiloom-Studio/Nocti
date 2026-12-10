@@ -8,6 +8,7 @@ import { setupReadOnly } from "../lib/server-setup.js";
 import { createHash, createPublicKey, verify } from "node:crypto";
 import { ROLE_BUTTON, publishRolePanel, togglePanelRole } from "../lib/reaction-roles.js";
 import { wikiPlayerReply, wikiReviewInteraction } from "../lib/wiki-review.js";
+import { imageButton, imageModal, readSelection, downloadImages, imageEmbeds, multipart, previewSelection, isAnnouncementPreview, deferredUpdate } from "../lib/announcement-images.js";
 
 const APPLICATION = "1578883486050427100";
 const GUILD = "1562904114516459521";
@@ -117,11 +118,11 @@ function preview(data, changelog = null) {
       ...(changelog ? { url: releaseCommitUrl(projectKey, changelog.sha) } : {}),
     }],
     allowed_mentions: NO_MENTIONS,
-    components: [row({ type: 2, style: 3, label: "Publier dans le salon", custom_id: "nocti:publish:" + channel + ":" + projectKey + (changelog ? ":" + changelog.sha : "") }, ...playLink(url, name))],
+    components: [row({ type: 2, style: 3, label: "Publier dans le salon", custom_id: "nocti:publish:" + channel + ":" + projectKey + (changelog ? ":" + changelog.sha : "") }, ...playLink(url, name)), row(imageButton)],
   } };
 }
 
-async function publish(interaction, token, send) {
+async function publish(interaction, token, send, prepared = null) {
   const [, , channel, projectKey, sha] = interaction.data.custom_id.split(":");
   const project = Object.hasOwn(PROJECTS, projectKey) && PROJECTS[projectKey];
   const source = interaction.message;
@@ -133,7 +134,7 @@ async function publish(interaction, token, send) {
   const [name, , url] = project;
   const links = playLink(url, name);
   try {
-    const signal = AbortSignal.timeout(2200);
+    const signal = AbortSignal.timeout(prepared ? 15000 : 2200);
     if (sha) {
       if (!commitSha.test(sha) || embed.url !== releaseCommitUrl(projectKey, sha)) return privateReply("Cet aperçu de changelog est invalide.");
       const { checkpoint } = await readChangelogHistory(channel, projectKey, token, send, signal);
@@ -141,24 +142,22 @@ async function publish(interaction, token, send) {
         return privateReply("Une annonce plus récente existe déjà dans ce salon. Relance /nocti-changelog.");
       }
     }
+    const selection = prepared ?? previewSelection(source);
+    if (!prepared && selection.attachments.length) return privateReply("Ajoute à nouveau les illustrations.");
+    const files = prepared?.files ?? [];
+    const images = [...files.map(f => "attachment://" + f.filename), ...selection.urls];
+    const payload = {
+      embeds: imageEmbeds(embed, images),
+      components: links.length ? [row(...links)] : [], allowed_mentions: NO_MENTIONS,
+      nonce: source.id, enforce_nonce: true,
+    };
+    const transfer = multipart(payload, files);
     const response = await send("https://discord.com/api/v10/channels/" + channel + "/messages", {
-      method: "POST",
-      headers: { authorization: "Bot " + token, "content-type": "application/json" },
-      body: JSON.stringify({
-        embeds: [{
-          title: embed.title, description: embed.description, color: embed.color, url: embed.url,
-          author: embed.author && { name: embed.author.name, icon_url: embed.author.icon_url },
-          fields: embed.fields?.map(({ name, value, inline }) => ({ name, value, inline })),
-          footer: embed.footer && { text: embed.footer.text },
-          timestamp: embed.timestamp,
-        }],
-        components: links.length ? [row(...links)] : [], allowed_mentions: NO_MENTIONS,
-        nonce: source.id, enforce_nonce: true,
-      }),
-      signal,
+      method: "POST", headers: { authorization: "Bot " + token, ...transfer.headers },
+      body: transfer.body, signal,
     });
     if (response.status === 403 || response.status === 404) {
-      return privateReply("Vérifie que Nocti peut voir ce salon, envoyer des messages et intégrer des liens.");
+      return privateReply("Vérifie que Nocti peut voir ce salon, envoyer des messages, intégrer des liens et joindre des fichiers si nécessaire.");
     }
     if (!response.ok) return privateReply("Discord a refusé la publication. Réessaie depuis l’aperçu.");
     const message = await response.json();
@@ -516,7 +515,38 @@ export async function handle(request, env = process.env, send = fetch) {
     return Response.json(await copyPermissions([source, destination], confirmation, env.DISCORD_BOT_TOKEN, send));
   }
   if (interaction.type === 5 && data?.custom_id === "nocti:draft") return Response.json(preview(data));
+  if (interaction.type === 3 && data?.custom_id === "nocti:images") {
+    if (!isAnnouncementPreview(interaction.message, APPLICATION)) return Response.json(privateReply("Cet aperçu a expiré."));
+    return Response.json(imageModal());
+  }
+  if (interaction.type === 5 && data?.custom_id === "nocti:images:submit") {
+    const source = interaction.message;
+    if (!isAnnouncementPreview(source, APPLICATION)) return Response.json(privateReply("Cet aperçu a expiré."));
+    let selection;
+    try { selection = readSelection(data); } catch (error) { return Response.json(privateReply(error.message)); }
+    const content = source.content.split("\n")[0] + (selection.attachments.length + selection.urls.length ? "\nIllustrations : " + (selection.attachments.length + selection.urls.length) : "");
+    const payload = files => ({
+      content, embeds: imageEmbeds(source.embeds[0], [...files.map(f => "attachment://" + f.filename), ...selection.urls]),
+      components: source.components, attachments: [], allowed_mentions: NO_MENTIONS,
+    });
+    if (!selection.attachments.length) return Response.json({type:7,data:payload([])});
+    return deferredUpdate(interaction, APPLICATION, send, async patch => {
+      const files = await downloadImages(selection.attachments, send);
+      await patch(payload(files), files);
+    });
+  }
   if (interaction.type === 3 && data?.custom_id?.startsWith("nocti:publish:")) {
+    if (interaction.message?.attachments?.length) {
+      if (!isAnnouncementPreview(interaction.message, APPLICATION)) return Response.json(privateReply("Cet aperçu a expiré."));
+      let selection;
+      try { selection = previewSelection(interaction.message); } catch (error) { return Response.json(privateReply(error.message)); }
+      return deferredUpdate(interaction, APPLICATION, send, async patch => {
+        const files = await downloadImages(selection.attachments, send);
+        const result = await publish(interaction, env.DISCORD_BOT_TOKEN, send, {...selection, files});
+        if (result.type === 7) await patch({...result.data, attachments: []});
+        else await patch({content: interaction.message.content.split("\n")[0] + "\n" + result.data.content});
+      });
+    }
     return Response.json(await publish(interaction, env.DISCORD_BOT_TOKEN, send));
   }
   return Response.json(privateReply("Relance /nocti pour préparer une annonce."));
