@@ -1,3 +1,4 @@
+import { ONBOARD_BUTTON, welcomeCommand } from "../lib/welcome-panel.js";
 import { onboardingCommand } from "../lib/onboarding.js";
 import { categoryCommand } from "../lib/server-category.js";
 import { permissionHealth } from "../lib/bot-permissions.js";
@@ -478,9 +479,11 @@ export async function handle(request, env = process.env, send = fetch) {
       application: APPLICATION, guild: GUILD,
     }, env.DISCORD_BOT_TOKEN, send)));
   }
+  if (interaction.type === 3 && data?.custom_id?.startsWith(ONBOARD_BUTTON)) return welcomeCommand(interaction, env, send, {app:APPLICATION,guild:GUILD,owner:OWNER});
   if (interaction.application_id !== APPLICATION || interaction.guild_id !== GUILD || interaction.member?.user?.id !== OWNER) {
     return Response.json(interaction.type === 4 ? emptyChannelChoices : privateReply("Cette commande est réservée au propriétaire de Nocti sur Noctiloom Studio."));
   }
+  if (interaction.type === 2 && data?.name === "nocti-onboarding" && data.options?.[0]?.name === "panel") return welcomeCommand(interaction, env, send, {app:APPLICATION,guild:GUILD,owner:OWNER});
   if (interaction.type === 2 && data?.name === "nocti-onboarding") return onboardingCommand(interaction, env, send, {app:APPLICATION,guild:GUILD,owner:OWNER});
   if (interaction.type === 2 && data?.name === "nocti-setup") {
     if (["apply","restore"].includes(data.options?.[0]?.name)) return permissionWrite(interaction, env, send, {app:APPLICATION,guild:GUILD,owner:OWNER});
