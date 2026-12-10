@@ -22,12 +22,13 @@ function fixture(){
  return {roles,channels,bot:{user:{id:app,bot:true},roles:[botId]}};
 }
 const context=f=>panelContext(guild,app,f.roles,f.channels,f.bot);
-test("panel has eight game buttons and two participation buttons",()=>{
+test("panel has eight game buttons and one playtest button",()=>{
  const c=context(fixture()),p=panelPayload(c);
- assert.equal(c.welcome.id,id(31));assert.equal(c.mapped.length,10);
- assert.deepEqual(p.components.map(r=>r.components.length),[4,4,2]);
- assert.equal(new Set(p.components.flatMap(r=>r.components.map(b=>b.custom_id))).size,10);
+ assert.equal(c.welcome.id,id(31));assert.equal(c.mapped.length,9);
+ assert.deepEqual(p.components.map(r=>r.components.length),[4,4,1]);
+ assert.equal(new Set(p.components.flatMap(r=>r.components.map(b=>b.custom_id))).size,9);
  assert.deepEqual(p.allowed_mentions,{parse:[]});
+ assert.ok(!p.components.flatMap(r=>r.components).some(b=>b.custom_id===ONBOARD_BUTTON+id(18)));
 });
 test("blocks elevated roles, staff scope, open welcome and missing roles",()=>{
  const f=fixture();f.roles[2].permissions="8";assert.throws(()=>context(f));
@@ -50,6 +51,9 @@ function mock(f,{existing=false,pending=false,memberRoles=[]}={}){
   if(path==="/guilds/"+guild+"/channels")return Response.json(f.channels);
   if(path==="/guilds/"+guild+"/members/"+app)return Response.json(f.bot);
   if(path==="/guilds/"+guild+"/members/"+user)return Response.json({user:{id:user,bot:false},pending,roles:memberRoles});
+  if(path==="/channels/"+id(31)+"/messages/"+id(901)){
+   assert.equal(o.method,"PATCH");assert.deepEqual(JSON.parse(o.body),panelPayload(context(f)));return Response.json(panelMessage(f));
+  }
   if(path==="/channels/"+id(31)+"/messages"){
    if(o.method==="GET")return Response.json(existing?[panelMessage(f)]:[]);
    assert.equal(o.method,"POST");assert.equal(JSON.parse(o.body).enforce_nonce,true);return Response.json(panelMessage(f));
@@ -66,7 +70,7 @@ const run=(i,m)=>welcomeCommand(i,{DISCORD_BOT_TOKEN:"test"},m.send,ctx);
 test("owner preview never publishes and confirmed publication is limited to accueil",async()=>{
  const f=fixture(),m=mock(f);await run(command(false),m);assert.match(m.result(),/prêt à publier/);assert.equal(m.calls.filter(([p,v])=>p.startsWith("/channels/")&&v==="POST").length,0);
  const n=mock(f);await run(command(true),n);assert.match(n.result(),/Panneau publié/);assert.equal(n.calls.filter(([p,v])=>p.startsWith("/channels/")&&v==="POST").length,1);
- const x=mock(f,{existing:true});await run(command(true),x);assert.match(x.result(),/existe déjà/);assert.equal(x.calls.filter(([p,v])=>p.startsWith("/channels/")&&v==="POST").length,0);
+ const x=mock(f,{existing:true});await run(command(true),x);assert.match(x.result(),/Panneau actualisé/);assert.equal(x.calls.filter(([p,v])=>p.startsWith("/channels/")&&v==="PATCH").length,1);assert.equal(x.calls.filter(([p,v])=>p.startsWith("/channels/")&&v==="POST").length,0);
  const y=mock(f);const unauthorized=command(true);unauthorized.member.user.id=user;await run(unauthorized,y);assert.equal(y.calls.length,0);
 });
 test("click only changes own allowed role, verifies result and respects screening",async()=>{
@@ -76,4 +80,11 @@ test("click only changes own allowed role, verifies result and respects screenin
  const x=mock(f,{pending:true});await run(click,x);assert.match(x.result(),/Action bloquée/);assert.equal(x.calls.filter(([p,v])=>v==="PUT"||v==="DELETE").length,0);
  const y=mock(f);await run({...click,message:{...click.message,author:{id:user}}},y);assert.equal(y.calls.length,0);
  const z=mock(f);await run({...click,data:{custom_id:ONBOARD_BUTTON+botId}},z);assert.equal(z.calls.filter(([p,v])=>v==="PUT"||v==="DELETE").length,0);
+});
+
+test("old community button cannot add or remove the base role",async()=>{
+ const f=fixture(),message=panelMessage(f);message.components[2].components.push({type:2,style:2,label:"Vocal communautaire",custom_id:ONBOARD_BUTTON+id(18)});
+ const click={...interaction(3,{custom_id:ONBOARD_BUTTON+id(18)},user),message,channel_id:id(31)};
+ const m=mock(f,{memberRoles:[id(18)]});await run(click,m);assert.match(m.result(),/Action bloquée/);assert.equal(m.calls.filter(([p,v])=>v==="PUT"||v==="DELETE").length,0);
+ const n=mock(f);await run(click,n);assert.equal(n.calls.filter(([p,v])=>v==="PUT"||v==="DELETE").length,0);
 });
