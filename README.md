@@ -104,6 +104,12 @@ Les deux sous-commandes sont réservées au propriétaire dans le serveur config
 
 Documentation : https://docs.discord.com/developers/resources/guild#guild-onboarding-object
 
+### Prévisualisation — chantier 04.3
+
+`/nocti-onboarding preview fichier:PROPOSITION sauvegarde:SAUVEGARDE_SOURCE` vérifie localement la proposition contre la sauvegarde source et un nouvel inventaire Discord. Les deux pièces jointes JSON sont contrôlées par le lecteur sécurisé existant. Le rapport privé `nocti-onboarding-preview.json` compare rôles, permissions, salons et paramètres natifs ; il valide les associations des dix rôles libre-service et évalue les seuils du mode avancé. Il indique les questions et réponses qui seraient supprimées, sans modifier ni vérifier les attributions aux membres. Le SHA-256 du fichier source est indicatif, non authentifié ; le contenu utile de la sauvegarde est comparé à l'inventaire réel.
+
+Statuts : `conflict` (contexte modifié), `blocked` (contraintes locales non satisfaites), `review-only` (simulation sans blocage détecté). Aucun statut n'autorise l'écriture. La restauration native n'est pas validée et la sauvegarde n'est pas un ticket signé. Ne pas désactiver l'intégration pour essayer de contourner les contraintes ; conserver la V7. Aucun appel de modification de ressource du serveur n'est effectué.
+
 ## Activation sur Vercel, depuis le navigateur
 
 1. Importe le dépôt `Noctiloom-Studio/Nocti` dans un projet Vercel dédié. Le code peut être public.
