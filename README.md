@@ -110,6 +110,12 @@ Documentation : https://docs.discord.com/developers/resources/guild#guild-onboar
 
 Statuts : `conflict` (contexte modifié), `blocked` (contraintes locales non satisfaites), `review-only` (simulation sans blocage détecté). Aucun statut n'autorise l'écriture. La restauration native n'est pas validée et la sauvegarde n'est pas un ticket signé. Ne pas désactiver l'intégration pour essayer de contourner les contraintes ; conserver la V7. Aucun appel de modification de ressource du serveur n'est effectué.
 
+### Panneau d’accueil complémentaire — chantier 04.4
+
+L’intégration native reste inchangée. `/nocti-onboarding panel` (propriétaire seulement) prépare et contrôle le panneau d’accueil sans publication. `/nocti-onboarding panel confirmer:True` refait les contrôles et publie le panneau dans le salon accueil existant uniquement. Aucun rôle, salon, droit ou réglage natif n’est créé, modifié ou supprimé. La recherche d’un panneau déjà présent porte sur les 100 derniers messages ; en cas de résultat incertain, vérifier le salon avant de réessayer.
+
+Les dix boutons permettent aux membres de retirer ou ajouter leur propre rôle de jeu, Noctien / Noctienne ou Playtests. Le bot vérifie l’auteur et le salon du panneau, les identifiants, les droits et la hiérarchie actuels, le périmètre des catégories et les rôles sans permissions générales. Les membres signalés comme pending ne peuvent pas obtenir de rôle ; une lecture fraîche du membre précède l’écriture. Une lecture après écriture vérifie le résultat. Les réponses aux clics sont privées. Le panneau ne donne aucun rôle automatiquement, n’altère pas les attributions existantes à sa publication et n’utilise aucun stockage de données de membres. Les clics concurrents ou les modifications manuelles concomitantes ne sont pas transactionnels. Les choix natifs Discord peuvent également affecter les mêmes rôles : le panneau n’est pas synchronisé avec les réponses natives. Les tests fonctionnels réels restent nécessaires avant diffusion.
+
 ## Activation sur Vercel, depuis le navigateur
 
 1. Importe le dépôt `Noctiloom-Studio/Nocti` dans un projet Vercel dédié. Le code peut être public.
